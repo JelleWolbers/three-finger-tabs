@@ -25,6 +25,17 @@ test: $(BUILD)/tests
 check: $(BIN)
 	$(BIN) --version
 	$(BIN) --validate Config/threefinger.example.json
+	Tests/Packaging.sh
 
 clean:
 	rm -rf .build
+
+.PHONY: stage install uninstall
+stage: test check
+	Scripts/install.sh --stage
+
+install: test check
+	Scripts/install.sh --install
+
+uninstall:
+	Scripts/uninstall.sh --uninstall
