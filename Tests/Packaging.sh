@@ -6,6 +6,7 @@ base="$stage/Library/Application Support/ThreeFingerTabs"
 agent="$stage/Library/LaunchAgents/local.three-finger-tabs.plist"
 test "$(plutil -extract Label raw "$agent")" = local.three-finger-tabs
 config="$stage/.config/threefinger.json"
+test "$(plutil -extract ProgramArguments raw "$agent")" = 1
 test "$(plutil -extract ProgramArguments.0 raw "$agent")" = "$base/three-finger-tabs"
 cmp .build/three-finger-tabs "$base/three-finger-tabs"
 cmp Config/threefinger.example.json "$config"

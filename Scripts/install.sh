@@ -34,7 +34,7 @@ if [[ ! -e "$config" ]]; then
   install -m 600 Config/threefinger.example.json "$config"
 fi
 touch "$base/enabled"
-plutil -replace ProgramArguments.0 -string "$base/three-finger-tabs" -o "$agent" Resources/local.three-finger-tabs.plist.in
+plutil -insert ProgramArguments.0 -string "$base/three-finger-tabs" -o "$agent" Resources/local.three-finger-tabs.plist.in
 plutil -lint "$agent"
 if [[ "$1" == --stage ]]; then
   echo "$root"
