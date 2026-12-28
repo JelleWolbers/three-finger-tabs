@@ -1,2 +1,2 @@
-threefinger
-*.tar.gz
+/.build/
+.DS_Store
