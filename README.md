@@ -1,15 +1,21 @@
 # Three Finger Tabs
 
-Swipe with three fingers to switch, open and close tabs on macOS. This small Swift utility sends keyboard shortcuts to the focused app. It filters continuous scrolling during three-finger contact and leaves four-finger system gestures to macOS.
+**Two fingers to scroll. Three for tabs. Four for windows and desktops.**
 
-| Swipe | Shortcut | Default action |
+If you already swipe with four fingers to move between desktops and full-screen apps on macOS, use the same motion with three fingers to move between tabs. Imagine sliding the whole row of tabs under your fingers. **Swipe from right to left to bring the tab on the right into view.** Swipe from left to right to bring back the tab on the left.
+
+The directions quickly become second nature. Once they do, you can fly through a busy tab bar, open a new tab and close it again without moving the pointer or reaching for the keyboard.
+
+## Default gestures
+
+| Three-finger swipe | Action | Shortcut |
 | --- | --- | --- |
-| Left | ⌘⇧] | Next tab |
-| Right | ⌘⇧[ | Previous tab |
-| Up | ⌘T | New tab |
-| Down | ⌘W | Close tab or window |
+| ← Right to left | Next tab (to the right) | ⌘⇧] |
+| → Left to right | Previous tab (to the left) | ⌘⇧[ |
+| ↑ Up | Open a new tab | ⌘T |
+| ↓ Down | Close the current tab | ⌘W |
 
-The app decides what each shortcut does. Try swipe-down on a disposable tab first. The horizontal defaults reverse the original [threefinger](https://github.com/firedev/threefinger) mappings. The example uses ANSI key positions.
+Three Finger Tabs sends shortcuts to the focused app. In some apps, **⌘W closes the window**, so try swiping down on a spare tab first. Two-finger scrolling and momentum stay native, and macOS handles four-finger gestures.
 
 ## Build and test
 
@@ -43,7 +49,7 @@ Compare the running PID with the last recorded startup status. A stale status fi
 
 ## Configure
 
-The installer copies [the example](Config/threefinger.example.json) to `~/.config/threefinger.json` only if missing. The file is shared with upstream. Edit the actions there to change directions or shortcuts. The optional top-level `threshold` defaults to `0.08` of the trackpad dimension along the swipe axis. See [Configuration.swift](Sources/Configuration.swift) for keys and modifiers.
+The installer uses [the default gestures](Config/threefinger.example.json) above when it creates `~/.config/threefinger.json`. If you already have a configuration from [threefinger](https://github.com/firedev/threefinger), the installer preserves it. This fork reverses the upstream horizontal defaults and uses ANSI key positions. Edit the actions there to change directions or shortcuts. The optional top-level `threshold` defaults to `0.08` of the trackpad dimension along the swipe axis. See [Configuration.swift](Sources/Configuration.swift) for keys and modifiers.
 
 Validate your edits, review the printed mappings for skipped entries, and restart the installed agent when ready.
 
