@@ -2,14 +2,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 stage=$(Scripts/install.sh --stage | tail -1)
-base="$stage/Library/Application Support/ThreefingerLocal"
-agent="$stage/Library/LaunchAgents/local.threefinger.plist"
+base="$stage/Library/Application Support/ThreeFingerTabs"
+agent="$stage/Library/LaunchAgents/local.three-finger-tabs.plist"
+test "$(plutil -extract Label raw "$agent")" = local.three-finger-tabs
 config="$stage/.config/threefinger.json"
-test "$(plutil -extract ProgramArguments.0 raw "$agent")" = "$base/threefinger-local"
-cmp .build/threefinger-local "$base/threefinger-local"
+test "$(plutil -extract ProgramArguments.0 raw "$agent")" = "$base/three-finger-tabs"
+cmp .build/three-finger-tabs "$base/three-finger-tabs"
 cmp Config/threefinger.example.json "$config"
-"$base/threefinger-local" --validate "$config" >/dev/null
-if "$base/threefinger-local" --validate /dev/null 2>/dev/null; then exit 1; fi
+"$base/three-finger-tabs" --validate "$config" >/dev/null
+if "$base/three-finger-tabs" --validate /dev/null 2>/dev/null; then exit 1; fi
 Scripts/uninstall.sh --stage "$stage"
 test ! -e "$agent"
 test ! -e "$base"

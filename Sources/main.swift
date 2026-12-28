@@ -3,7 +3,7 @@
 // and avoid tab shortcuts on four-finger gestures. No update or networking code.
 import Cocoa
 let home = FileManager.default.homeDirectoryForCurrentUser
-let base = home.appendingPathComponent("Library/Application Support/ThreefingerLocal")
+let base = home.appendingPathComponent("Library/Application Support/ThreeFingerTabs")
 let statusFile = base.appendingPathComponent("status")
 let brewAgent = home.appendingPathComponent("Library/LaunchAgents/sh.brew.threefinger.plist")
 func status(_ message: String) {
@@ -14,7 +14,7 @@ if CommandLine.arguments.contains("--check") {
     print((try? String(contentsOf:statusFile,encoding:.utf8)) ?? "No status", terminator:"")
     exit(0)
 }
-if CommandLine.arguments.contains("--version") { print("threefinger-local \(buildVersion)"); exit(0) }
+if CommandLine.arguments.contains("--version") { print("three-finger-tabs \(buildVersion)"); exit(0) }
 let args = Array(CommandLine.arguments.dropFirst())
 let validating = args.first == "--validate" && args.count <= 2
 guard validating || (args.isEmpty && getppid() == 1) else {

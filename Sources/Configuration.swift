@@ -35,7 +35,7 @@ func loadConfiguration(_ url: URL) throws -> (Actions, Float) {
     let threshold = config.threshold ?? 0.08
     var actions = Actions()
     for m in config.manipulators {
-        guard GESTURES.contains(m.from.gesture) else { err("threefinger: unknown gesture '\(m.from.gesture)' — skipping manipulator"); continue }
+        guard GESTURES.contains(m.from.gesture) else { err("three-finger-tabs: unknown gesture '\(m.from.gesture)' — skipping manipulator"); continue }
         var seq = [(key: CGKeyCode, flags: CGEventFlags)]()
         var bad: String?
         outer: for t in m.to {
@@ -49,7 +49,7 @@ func loadConfiguration(_ url: URL) throws -> (Actions, Float) {
             }
             seq.append((key, flags))
         }
-        if let b = bad { err("threefinger: unknown \(b) in '\(m.from.gesture)' — skipping manipulator"); continue }
+        if let b = bad { err("three-finger-tabs: unknown \(b) in '\(m.from.gesture)' — skipping manipulator"); continue }
         actions[m.from.gesture] = seq
     }
     guard !actions.isEmpty, threshold > 0 else { throw ConfigurationError.invalidShortcuts }

@@ -25,18 +25,18 @@ These checks compile the utility, simulate touch sequences, validate the example
 
 ## Install on a fresh Mac
 
-The installer is for **fresh installations only**. It refuses to overwrite an existing ThreefingerLocal directory or compete with known Threefinger launch agents. Keep an existing working installation in place while evaluating this build. In-place upgrades and migration from Homebrew are still under development.
+The installer is for **fresh installations only**. It refuses to overwrite an existing ThreeFingerTabs directory or compete with known Threefinger launch agents. Keep an existing working installation in place while evaluating this build. In-place upgrades and migration from Homebrew are still under development.
 
 1. In System Settings → Trackpad → More Gestures, set switching full-screen apps, Mission Control and App Exposé to four fingers.
 2. Review [the installer](Scripts/install.sh), then run `make install` as your regular user.
-3. Allow the installed `threefinger-local` executable in Privacy & Security → Accessibility or Device Control and Data Access. Use ⌘⇧G in the file picker to reach `~/Library/Application Support/ThreefingerLocal/`. If no trackpad is detected, check Input Monitoring for the executable.
+3. Allow the installed `three-finger-tabs` executable in Privacy & Security → Accessibility or Device Control and Data Access. Use ⌘⇧G in the file picker to reach `~/Library/Application Support/ThreeFingerTabs/`. If no trackpad is detected, check Input Monitoring for the executable.
 4. Verify the service and test the gestures. A changed ad-hoc signed binary may need permission again.
 
-The per-user agent at `~/Library/LaunchAgents/local.threefinger.plist` starts the utility at login. The internal service and executable names retain compatibility with the earlier local build.
+The per-user agent at `~/Library/LaunchAgents/local.three-finger-tabs.plist` starts the utility at login. Disable the legacy `local.threefinger` agent before migrating to avoid duplicate shortcuts.
 
 ```sh
-launchctl print "gui/$(id -u)/local.threefinger" | grep -E 'state =|pid ='
-"$HOME/Library/Application Support/ThreefingerLocal/threefinger-local" --check
+launchctl print "gui/$(id -u)/local.three-finger-tabs" | grep -E 'state =|pid ='
+"$HOME/Library/Application Support/ThreeFingerTabs/three-finger-tabs" --check
 ```
 
 Compare the running PID with the last recorded startup status. A stale status file can outlive a process. To remove an installation made by this installer, run `make uninstall`. It preserves your JSON and leaves Homebrew alone.
@@ -48,8 +48,8 @@ The installer copies [the example](Config/threefinger.example.json) to `~/.confi
 Validate your edits, review the printed mappings for skipped entries, and restart the installed agent when ready.
 
 ```sh
-.build/threefinger-local --validate "$HOME/.config/threefinger.json"
-launchctl kickstart -k "gui/$(id -u)/local.threefinger"
+.build/three-finger-tabs --validate "$HOME/.config/threefinger.json"
+launchctl kickstart -k "gui/$(id -u)/local.three-finger-tabs"
 ```
 
 ## How it works

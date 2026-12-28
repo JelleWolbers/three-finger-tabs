@@ -1,5 +1,5 @@
 BUILD := .build
-BIN := $(BUILD)/threefinger-local
+BIN := $(BUILD)/three-finger-tabs
 SOURCES := $(wildcard Sources/*.swift)
 SWIFTC := xcrun swiftc -module-cache-path $(BUILD)/modules
 .PHONY: all test check clean
