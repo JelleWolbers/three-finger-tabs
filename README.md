@@ -1,92 +1,67 @@
-# threefinger
+# Three Finger Tabs
 
-> **Get 1.1.5 or newer** — earlier versions stopped swiping after the Mac slept. `threefinger --version` to check, `threefinger --reinstall` to update.
+Swipe with three fingers to switch, open and close tabs on macOS. This small Swift utility sends keyboard shortcuts to the focused app. It filters continuous scrolling during three-finger contact and leaves four-finger system gestures to macOS.
 
-Swipe with three fingers on the Mac trackpad to change tabs.
-
-Left/right posts `Cmd-Shift-[` / `Cmd-Shift-]`. Works in Safari, Chrome, Firefox, and most tabbed apps.
-
-![threefinger demo](demo.gif)
-
-Move the system gestures to four fingers and you get a full set:
-
-| Fingers | Swipe | Does |
+| Swipe | Shortcut | Default action |
 | --- | --- | --- |
-| Three | ← / → | Previous / next tab |
-| Four | ↑ | Mission Control |
-| Four | ↓ | App Exposé |
-| Four | ← / → | Full-screen apps |
+| Left | ⌘⇧] | Next tab |
+| Right | ⌘⇧[ | Previous tab |
+| Up | ⌘T | New tab |
+| Down | ⌘W | Close tab or window |
 
-## Setup
+The app decides what each shortcut does. Try swipe-down on a disposable tab first. The horizontal defaults reverse the original [threefinger](https://github.com/firedev/threefinger) mappings. The example uses ANSI key positions.
 
-1. Install and allow threefinger when Settings asks (**Accessibility** — on newer macOS **Device Control and Data Access** — and **Input Monitoring**; for threefinger, not Terminal):
+## Build and test
 
-   ```sh
-   curl -fsSL https://raw.githubusercontent.com/firedev/threefinger/master/install.sh | bash
-   threefinger --check --open
-   ```
-
-   Or: `brew install firedev/tap/threefinger && brew services start threefinger`
-
-2. In **Trackpad → More Gestures**, move everything to four fingers so macOS doesn’t steal the three-finger swipe:
-   - **Mission Control** → **Swipe Up with Four Fingers**
-   - **App Exposé** → **Swipe Down with Four Fingers**
-   - **Swipe between full-screen applications** → **Swipe Left or Right with Four Fingers**
-   - **Swipe between pages** → **Off** (optional)
-
-Then swipe.
-
-More: [firedev.com/projects/threefinger](https://firedev.com/projects/threefinger/)
-
-## Update / repair
+Targeted at Apple silicon Macs with Apple Command Line Tools installed. No third-party libraries are required.
 
 ```sh
-threefinger --reinstall
+git clone https://github.com/JelleWolbers/three-finger-tabs.git
+cd three-finger-tabs
+make test check
 ```
 
-Stops every copy (curl or Homebrew), installs the latest release, re-checks permissions. Re-running the curl one-liner from Setup does the same thing — both are safe to run over an existing install.
+These checks compile the utility, simulate touch sequences, validate the example configuration and test installation and removal under `.build/`. They leave your login services alone. Run `make` for just the executable or `make clean` to remove build artifacts.
 
-Switching from Homebrew to the curl install (one daemon, no rebuild on upgrade):
+## Install on a fresh Mac
+
+The installer is for **fresh installations only**. It refuses to overwrite an existing ThreefingerLocal directory or compete with known Threefinger launch agents. Keep an existing working installation in place while evaluating this build. In-place upgrades and migration from Homebrew are still under development.
+
+1. In System Settings → Trackpad → More Gestures, set switching full-screen apps, Mission Control and App Exposé to four fingers.
+2. Review [the installer](Scripts/install.sh), then run `make install` as your regular user.
+3. Allow the installed `threefinger-local` executable in Privacy & Security → Accessibility or Device Control and Data Access. Use ⌘⇧G in the file picker to reach `~/Library/Application Support/ThreefingerLocal/`. If no trackpad is detected, check Input Monitoring for the executable.
+4. Verify the service and test the gestures. A changed ad-hoc signed binary may need permission again.
+
+The per-user agent at `~/Library/LaunchAgents/local.threefinger.plist` starts the utility at login. The internal service and executable names retain compatibility with the earlier local build.
 
 ```sh
-brew uninstall threefinger
-curl -fsSL https://raw.githubusercontent.com/firedev/threefinger/master/install.sh | bash
+launchctl print "gui/$(id -u)/local.threefinger" | grep -E 'state =|pid ='
+"$HOME/Library/Application Support/ThreefingerLocal/threefinger-local" --check
 ```
 
-## Config
+Compare the running PID with the last recorded startup status. A stale status file can outlive a process. To remove an installation made by this installer, run `make uninstall`. It preserves your JSON and leaves Homebrew alone.
 
-Edit `~/.config/threefinger.json` (Karabiner-style). By default, left/right change tabs; you can map any shortcut. Restart after editing:
+## Configure
+
+The installer copies [the example](Config/threefinger.example.json) to `~/.config/threefinger.json` only if missing. The file is shared with upstream. Edit the actions there to change directions or shortcuts. The optional top-level `threshold` defaults to `0.08` of the trackpad dimension along the swipe axis. See [Configuration.swift](Sources/Configuration.swift) for keys and modifiers.
+
+Validate your edits, review the printed mappings for skipped entries, and restart the installed agent when ready.
 
 ```sh
-brew services restart threefinger
-# or, if you used the curl installer:
-launchctl kickstart -k gui/$UID/com.firedev.threefinger
+.build/threefinger-local --validate "$HOME/.config/threefinger.json"
+launchctl kickstart -k "gui/$(id -u)/local.threefinger"
 ```
 
-## Build from source
+## How it works
 
-```sh
-git clone https://github.com/firedev/threefinger && cd threefinger
-make install
-```
+The private MultitouchSupport framework supplies touch positions. A session event tap listens to scroll-wheel events. The utility posts shortcuts without subscribing to keyboard input. The daemon has no network or update code. Review changes before installing because Accessibility is a powerful permission.
 
-## Uninstall
+The recognizer allows 45 ms for a fourth finger to land, with early completion on full lift. Four fingers cancel pending shortcuts until all fingers lift. A 65 ms release window and a renewable 200 ms momentum window catch trailing scroll events.
 
-```sh
-# curl install
-curl -fsSL https://raw.githubusercontent.com/firedev/threefinger/master/uninstall.sh | bash
+Raw touches and scroll events arrive separately. Early scroll movement can slip through, a late fourth finger can arrive after a shortcut, and another continuous scrolling device can be affected. A macOS update may break the private framework.
 
-# Homebrew
-brew uninstall threefinger
+For a hardware check, try two-finger momentum before and after each swipe, all four shortcuts, four-finger Spaces and Mission Control, and sleep followed by wake. Simulations cannot verify these macOS interactions.
 
-# from a clone
-make uninstall
-```
+## Credits
 
-> Use **either** Homebrew **or** the curl installer — not both. Two daemons will fight over the same swipe.
-
-> From 1.2.0 the release binary is signed, so upgrades keep the Accessibility grant. Coming from 1.1.x or a Homebrew build (ad-hoc signed, every upgrade), the old entry stops working even though it still shows as on. Select threefinger, click **−**, then **+** → `~/.local/bin/threefinger`. The daemon restarts itself once granted.
-
-## License
-
-MIT. Tiny Swift tool on MultitouchSupport — a one-feature BetterTouchTool replacement.
+Derived from Nick Ostrovsky’s [threefinger v1.2.0](https://github.com/firedev/threefinger/tree/v1.2.0). The multitouch declarations come from Mathew Huusko V’s M5MultitouchSupport. See [LICENSE](LICENSE), [third-party notices](THIRD-PARTY-NOTICES.md) and [change history](CHANGELOG.md).
