@@ -68,6 +68,8 @@ Raw touches and scroll events arrive separately. Early scroll movement can slip 
 
 For a hardware check, try two-finger momentum before and after each swipe, all four shortcuts, four-finger Spaces and Mission Control, and sleep followed by wake. Simulations cannot verify these macOS interactions.
 
-## Credits
+## Credits and license
 
-Derived from Nick Ostrovsky’s [threefinger v1.2.0](https://github.com/firedev/threefinger/tree/v1.2.0). The multitouch declarations come from Mathew Huusko V’s M5MultitouchSupport. See [LICENSE](LICENSE), [third-party notices](THIRD-PARTY-NOTICES.md) and [change history](CHANGELOG.md).
+Jelle Wolbers maintains Three Finger Tabs, a fork of [threefinger v1.2.0](https://github.com/firedev/threefinger/tree/v1.2.0) by Nick Ostrovsky. The multitouch declarations come from [M5MultitouchSupport](https://github.com/mhuusko5/M5MultitouchSupport) by Mathew Huusko V.
+
+Three Finger Tabs is distributed under the [MIT license](LICENSE). Include the license and [third-party notices](THIRD-PARTY-NOTICES.md) when redistributing the utility. See the [changelog](CHANGELOG.md) for changes since upstream.

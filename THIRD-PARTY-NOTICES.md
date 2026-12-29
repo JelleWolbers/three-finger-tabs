@@ -1,8 +1,12 @@
 # Third-party notices
 
-Threefinger Local is derived from [firedev/threefinger](https://github.com/firedev/threefinger/tree/v1.2.0). See LICENSE for Nick Ostrovsky’s MIT license.
+## threefinger
 
-Sources/mt.h includes declarations from [M5MultitouchSupport](https://github.com/mhuusko5/M5MultitouchSupport/blob/master/LICENSE). Its license follows.
+Three Finger Tabs by Jelle Wolbers is based on Nick Ostrovsky’s [threefinger v1.2.0](https://github.com/firedev/threefinger/tree/06fd85946ae8c7136003c25e7351948772d6e81f). The [MIT license](LICENSE) includes the original copyright and permission notice.
+
+## M5MultitouchSupport
+
+[Sources/mt.h](Sources/mt.h) inherits multitouch type declarations from [threefinger’s header](https://github.com/firedev/threefinger/blob/06fd85946ae8c7136003c25e7351948772d6e81f/mt.h). The header credits Mathew Huusko V’s [M5MTDefinesInternal.h](https://github.com/mhuusko5/M5MultitouchSupport/blob/f64fcccba07c484f578b1d958c309564fa8c387a/M5MultitouchSupport/M5MTDefinesInternal.h). The [original license](https://github.com/mhuusko5/M5MultitouchSupport/blob/f64fcccba07c484f578b1d958c309564fa8c387a/LICENSE) follows.
 
 The MIT License (MIT)
 
