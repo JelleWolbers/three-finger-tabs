@@ -26,7 +26,9 @@ Use `make rollback` to restore the previous installation. Both versions use your
 
 ## Troubleshooting
 
-Start with `make status`.
+**Swiping down sends ⌘W by default.** Some apps close the whole window, especially on the last tab. Try it on a spare tab first.
+
+For other problems, start with `make status`.
 
 - **Waiting for Accessibility** — Add the installed executable in Privacy & Security. Press ⌘⇧G in the file picker and paste `~/Library/Application Support/ThreeFingerTabs/three-finger-tabs`.
 - **Conflicting service** — Stop the other gesture utility and disable its login item before trying again.

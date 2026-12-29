@@ -1,17 +1,17 @@
 # Three Finger Tabs
 
-**Two fingers to scroll. Three for tabs. Four for windows and desktops.**
+**Two fingers for scrolling. Three for tabs. Four for desktops.**
 
-Switch tabs on your Mac the same way you switch desktops. Swipe three fingers **left** for the tab on the **right**, or swipe right to go back. Once it’s muscle memory, you can fly through tabs without moving the pointer.
+Switch tabs on your Mac the same way you switch desktops. Swipe three fingers **left** to move the content **left** (i.e. switch to the tab to the **right**) and vice versa. Once it’s muscle memory, you'll fly through tabs without moving the pointer.
 
 ![Safari with three tabs. Swipe left from GitHub to Wikipedia, up to open a fourth tab, down to close it and right to return to GitHub.](docs/assets/swipe.svg)
+
+Works in any app that uses these shortcuts. All swipes are configurable.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/assets/gestures-compact.svg">
   <img src="docs/assets/gestures.svg" alt="Default swipes — left for next tab (⌘⇧]), right for previous tab (⌘⇧[), up for a new tab (⌘T), down to close (⌘W).">
 </picture>
-
-Shortcuts go to the active app. **Swiping down sends ⌘W**, which can close the whole window. Try it on a spare tab first.
 
 ## Install
 
@@ -20,6 +20,7 @@ You’ll need an Apple silicon Mac, macOS 13 or later, and Apple Command Line To
 In **System Settings → Trackpad → More Gestures**, set full-screen app switching, Mission Control and App Exposé to four fingers. Stop any other threefinger service before installing.
 
 ```sh
+cd ~/code # or your preferred repo folder
 git clone https://github.com/JelleWolbers/three-finger-tabs.git
 cd three-finger-tabs
 make install
@@ -29,7 +30,7 @@ Allow **three-finger-tabs** in **System Settings → Privacy & Security → Acce
 
 **Privacy** — The utility uses Accessibility to filter stray scrolling and send shortcuts. It runs locally without recording keystrokes or making network requests.
 
-## Everyday commands
+## Optional Commands
 
 Run these from the folder you cloned.
 
@@ -45,6 +46,6 @@ Run these from the folder you cloned.
 
 ## Credits
 
-Maintained independently by Jelle Wolbers. Based on Nick Ostrovsky’s [threefinger](https://github.com/firedev/threefinger), with multitouch definitions from Mathew Huusko V’s [M5MultitouchSupport](https://github.com/mhuusko5/M5MultitouchSupport).
+Maintained by Jelle Wolbers. Based on Nick Ostrovsky’s [threefinger](https://github.com/firedev/threefinger), with multitouch definitions from Mathew Huusko V’s [M5MultitouchSupport](https://github.com/mhuusko5/M5MultitouchSupport).
 
 [MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/JelleWolbers/three-finger-tabs/issues)
