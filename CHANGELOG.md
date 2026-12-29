@@ -1,13 +1,32 @@
-# Change history
+# Changelog
 
-## Unreleased
+All notable changes to Three Finger Tabs are recorded here using [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
-- Rename the executable to `three-finger-tabs` and the login agent to `local.three-finger-tabs`. Keep the shared JSON configuration.
+## [Unreleased]
 
-- Organize the Swift sources, gesture simulations and example configuration separately.
-- Validate a chosen JSON file without updating daemon status.
-- Add a local build, isolated packaging checks and guarded fresh-install scripts.
+## [0.2.0] - 2026-12-29
 
-## 1.2.0+scroll.1
+### Added
 
-The original local build based on firedev/threefinger v1.2.0 added per-device swipe tracking, four-finger cancellation, continuous scroll and momentum filtering, and simulated checks. It removed the network-based reinstall command. The repository retains this build identifier until the first fork release.
+- Switch tabs with horizontal three-finger swipes, open a tab with an upward swipe and close it with a downward swipe. The focused app receives the shortcut.
+- Filter unwanted scrolling and trailing momentum during three-finger swipes. Leave four-finger gestures to macOS.
+- Build from source, test in isolation and install a per-user login agent. Uninstalling preserves the shared configuration.
+- Show readable shortcuts and the movement threshold with `--validate`. Report startup problems with `--check`.
+
+### Changed
+
+- Fresh installations use natural horizontal navigation. Swipe left for the tab on the right. Existing `~/.config/threefinger.json` files keep their mappings.
+- Rename the executable from `threefinger-local` to `three-finger-tabs` and the login agent from `local.threefinger` to `local.three-finger-tabs`. The installer supports fresh installations only.
+- **Configuration compatibility** — Invalid entries now fail the entire configuration. Remove unknown fields, duplicate gestures and empty action lists. Set the threshold strictly between 0 and 1.
+- Use independent fork versions. The earlier local prototype identified itself as `1.2.0+scroll.1` after [upstream v1.2.0](https://github.com/firedev/threefinger/tree/v1.2.0).
+
+### Fixed
+
+- Cancel pending shortcuts when a swipe drops to one or two fingers. Restart the fourth-finger delay on each new three-finger contact.
+- Keep an established two-finger scroll from triggering a shortcut when another finger touches the pad.
+- Remove an extra login agent argument that prevented startup on some installations.
+- Stop repeatedly launching after a handled configuration or startup failure. Allow time for trackpad detection at login and after wake.
+
+### Removed
+
+- Remove upstream’s network-based reinstall command. Updates are manual.

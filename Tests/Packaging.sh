@@ -12,6 +12,7 @@ config="$stage/.config/threefinger.json"
 test "$(plutil -extract ProgramArguments raw "$agent")" = 1
 test "$(plutil -extract ProgramArguments.0 raw "$agent")" = "$base/three-finger-tabs"
 cmp .build/three-finger-tabs "$base/three-finger-tabs"
+test "$("$base/three-finger-tabs" --version)" = "three-finger-tabs $(cat VERSION)"
 cmp LICENSE "$base/LICENSE"
 cmp THIRD-PARTY-NOTICES.md "$base/THIRD-PARTY-NOTICES.md"
 cmp Config/threefinger.example.json "$config"
