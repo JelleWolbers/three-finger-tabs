@@ -4,6 +4,25 @@ All notable changes to Three Finger Tabs are recorded here using [Keep a Changel
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
+### Added
+
+- Update a managed installation from a local checkout with `make update`. An identical build and service configuration leave the running utility alone.
+- Use `make rollback` to switch back to the previous executable, login agent and license files without replacing your JSON.
+- Check the installed version and active process with `make status`. Apply configuration changes with `make restart` after automatic validation.
+
+### Changed
+
+- The [service manager](Scripts/manage.sh) replaces the separate installation and removal scripts. Use the Makefile commands for all operations.
+- Installation and updates distinguish a pending Accessibility approval from an active or failed startup.
+
+### Fixed
+
+- Clean up failed registrations and try to restore the previous installation when an update fails to start.
+- Preserve unrelated files on removal and allow reinstallation when those files remain.
+- Reject stale reports from earlier process IDs when verifying activation.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

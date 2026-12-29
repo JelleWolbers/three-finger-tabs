@@ -2,7 +2,7 @@
 
 **Two fingers to scroll. Three for tabs. Four for windows and desktops.**
 
-Three Finger Tabs is a small, open-source macOS utility for switching, opening and closing tabs with three fingers. It runs locally, with no network calls or automatic updates.
+Three Finger Tabs is a small, open-source macOS utility for switching, opening and closing tabs with three fingers. It filters stray scrolling while you swipe and gives a fourth finger time to land before sending a shortcut. It runs locally, with no network calls or automatic updates.
 
 If you already swipe with four fingers to move between desktops and full-screen apps on macOS, use the same motion with three fingers to move between tabs. Imagine sliding the whole row of tabs under your fingers. **Swipe from right to left to bring the tab on the right into view.** Swipe from left to right to bring back the tab on the left.
 
@@ -19,39 +19,61 @@ The directions quickly become second nature. Once they do, you can fly through a
 
 Three Finger Tabs sends shortcuts to the focused app. In some apps, **⌘W closes the window**, so try swiping down on a spare tab first. Two-finger scrolling and momentum stay native, and macOS handles four-finger gestures.
 
-## Build and test
+## Install
 
-Targeted at Apple silicon Macs with Apple Command Line Tools installed. No third-party libraries are required.
-
-```sh
-git clone https://github.com/JelleWolbers/three-finger-tabs.git
-cd three-finger-tabs
-make test check
-```
-
-These checks compile the utility, simulate touch sequences, validate the example configuration and test installation and removal under `.build/`. They leave your login services alone. Run `make` for just the executable or `make clean` to remove build artifacts.
-
-## Install on a fresh Mac
-
-The installer is for **fresh installations only**. It refuses to overwrite an existing ThreeFingerTabs directory or compete with known Threefinger launch agents. Keep an existing working installation in place while evaluating this build. In-place upgrades and migration from Homebrew are still under development.
+You need an Apple silicon Mac and Apple Command Line Tools. If necessary, run `xcode-select --install` first. Use your regular macOS account.
 
 1. In System Settings → Trackpad → More Gestures, set switching full-screen apps, Mission Control and App Exposé to four fingers.
-2. Review [the installer](Scripts/install.sh), then run `make install` as your regular user.
-3. Allow the installed `three-finger-tabs` executable in Privacy & Security → Accessibility or Device Control and Data Access. Use ⌘⇧G in the file picker to reach `~/Library/Application Support/ThreeFingerTabs/`. If no trackpad is detected, check Input Monitoring for the executable.
-4. Verify the service and test the gestures. A changed ad-hoc signed binary may need permission again.
+2. Disable any other threefinger service before installing. The [installer](Scripts/manage.sh) checks for known jobs and login agents. It leaves Homebrew and existing configuration files alone.
+3. Build, test and install from source.
 
-The per-user agent at `~/Library/LaunchAgents/local.three-finger-tabs.plist` starts the utility at login. Disable the legacy `local.threefinger` agent before migrating to avoid duplicate shortcuts.
+   ```sh
+   git clone https://github.com/JelleWolbers/three-finger-tabs.git
+   cd three-finger-tabs
+   make install
+   ```
+
+4. Allow **three-finger-tabs** in System Settings → Privacy & Security → Accessibility or Device Control and Data Access. If you need to add the binary manually, press ⌘⇧G in the file picker and enter `~/Library/Application Support/ThreeFingerTabs/three-finger-tabs`.
+5. Run `make status` and look for **active, scroll filter on**. The per-user LaunchAgent starts the utility at login.
+
+If you already installed Three Finger Tabs with its own `local.three-finger-tabs` login agent, use `make update` instead. Older `threefinger-local` installations use a different agent and require manual migration.
+
+## Manage your installation
+
+Run these commands from your checkout. The installed utility runs independently of that folder.
+
+| Command | Effect |
+| --- | --- |
+| `make status` | Show the installed version and compare the latest service report with the current launchd PID. |
+| `make restart` | Validate your JSON with the installed binary and restart the agent. |
+| `make update` | Build and test the current checkout, validate your configuration and update a managed installation. |
+| `make rollback` | Swap the installed version with the previous version, including its login agent and licenses. |
+| `make uninstall` | Stop the agent and remove managed files, including the backup. Keep your configuration and unrelated files. |
+
+To update from GitHub, fetch and review the changes before installing. These commands assume a clean checkout on `master` tracking this repository.
 
 ```sh
-launchctl print "gui/$(id -u)/local.three-finger-tabs" | grep -E 'state =|pid ='
-"$HOME/Library/Application Support/ThreeFingerTabs/three-finger-tabs" --check
+git fetch origin
+git log --oneline HEAD..origin/master
+git diff HEAD..origin/master
 ```
 
-Compare the running PID with the last recorded status. `--check` returns success only if the status says active and the recorded PID exists. This checks the process, not whether the trackpad is currently delivering events.
+When ready, fast-forward and install.
 
-- **Waiting for Accessibility** — Grant access to the installed binary. The agent requests a fresh process once it detects approval.
-- **Startup failed** — Correct the reported problem, then restart the agent using the command below. After a handled failure the agent waits until restart or the next login. If the private framework is missing, check macOS compatibility before retrying.
-- **Uninstall** — Run `make uninstall`. This preserves your JSON and leaves Homebrew alone.
+```sh
+git merge --ff-only origin/master && make update
+```
+
+An unchanged installation stays running. An update saves one previous version in `~/Library/Application Support/ThreeFingerTabs/.previous/`. If registration or startup fails during the switch, the manager tries to restore the previous files and service. Rollback uses your current JSON, so the target version must accept it.
+
+**Waiting for Accessibility** means macOS needs approval for the new build. The manager leaves it installed so you can approve it. The agent requests a fresh process after approval. Check `make status` again. If the new version fails after that point, use `make rollback` manually. macOS may also ask you to approve the restored binary.
+
+## Troubleshooting
+
+- **Startup failed** — Correct the reported problem and run `make restart`. If no trackpad is detected, check the device and Input Monitoring for the installed binary. A missing private framework can indicate an incompatible macOS version.
+- **No current status** — A previous process may have left an old report. Check `make status` again after startup. A matching PID confirms that the current job reported its state. Test a swipe to confirm it receives touch events.
+- **Conflicting service** — Stop the other gesture utility using its own controls. A leftover LaunchAgent plist can also block installation. Move it out of `~/Library/LaunchAgents/` only after confirming its owner and stopping that service.
+- **Interrupted operation** — A power loss or forced termination can leave a lock and recovery files under `~/Library/Application Support/`. Check that no operation is running and preserve any reported recovery directory before removing an empty `.three-finger-tabs.lock` with `rmdir`.
 
 ## Configure
 
@@ -59,12 +81,15 @@ The installer uses [the default gestures](Config/threefinger.example.json) above
 
 Use one entry per gesture. Omit a gesture to disable its shortcut. At least one mapping is required, each with a nonempty `to` array. Use `"type": "basic"` or omit `type`. If specified, `threshold` must be greater than 0 and less than 1. Unknown properties, keys or modifiers invalidate the entire file.
 
-Validate before restarting. The second command runs only if validation succeeds.
+After editing, run `make restart`. Validation errors leave the current process running. To preview the shortcuts without restarting, run the installed binary with `--validate`.
 
 ```sh
-.build/three-finger-tabs --validate "$HOME/.config/threefinger.json" &&
-  launchctl kickstart -k "gui/$(id -u)/local.three-finger-tabs"
+"$HOME/Library/Application Support/ThreeFingerTabs/three-finger-tabs" --validate
 ```
+
+## Build and test without installing
+
+Run `make` to compile or `make test check` to run the gesture simulations, configuration checks and installation tests. The tests simulate launchd in a temporary home under `.build/`. Run `make stage` to inspect a staged installation, or `make clean` to remove build artifacts.
 
 ## How it works
 
