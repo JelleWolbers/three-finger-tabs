@@ -71,12 +71,13 @@
       .repo { animation-name: repo }
       .article { animation-name: article }
       .start { animation-name: start }
+      .new-label { animation-name: label }
     }
     /* Left, up, down, right. Each contact lifts before the next swipe. */
-    @keyframes left { 0%, 20%, 99%, 100% { opacity: 1 } 23%, 96% { opacity: 0 } }
-    @keyframes up { 0%, 21%, 48%, 100% { opacity: 0 } 24%, 45% { opacity: 1 } }
-    @keyframes down { 0%, 46%, 73%, 100% { opacity: 0 } 49%, 70% { opacity: 1 } }
-    @keyframes right { 0%, 71%, 98%, 100% { opacity: 0 } 74%, 95% { opacity: 1 } }
+    @keyframes left { 0%, 20%, 100% { opacity: 1 } 22%, 98% { opacity: 0 } }
+    @keyframes up { 0%, 22%, 47%, 100% { opacity: 0 } 24%, 45% { opacity: 1 } }
+    @keyframes down { 0%, 47%, 72%, 100% { opacity: 0 } 49%, 70% { opacity: 1 } }
+    @keyframes right { 0%, 72%, 98%, 100% { opacity: 0 } 74%, 95% { opacity: 1 } }
     @keyframes motion {
       0%, 6%, 90%, 100% { transform: translate(42px, 26px) }
       15%, 21% { transform: translate(-42px, 26px) }
@@ -94,9 +95,11 @@
     @keyframes first { 0%, 34%, 64%, 100% { transform: translateX(0) } 39%, 59% { transform: translateX(-22px) } }
     @keyframes second { 0%, 34%, 64%, 100% { transform: translateX(0) } 39%, 59% { transform: translateX(-66px) } }
     @keyframes third { 0%, 34%, 64%, 100% { transform: translateX(0) } 39%, 59% { transform: translateX(-110px) } }
-    @keyframes repo { 0%, 11%, 88%, 100% { opacity: 1 } 13%, 86% { opacity: 0 } }
-    @keyframes article { 0%, 11%, 38%, 61%, 88%, 100% { opacity: 0 } 13%, 36%, 63%, 86% { opacity: 1 } }
-    @keyframes start { 0%, 36%, 63%, 100% { opacity: 0 } 38%, 61% { opacity: 1 } }
+    /* Clear the outgoing page before showing the next address or title. */
+    @keyframes repo { 0%, 10%, 88%, 100% { opacity: 1 } 11.5%, 86.5% { opacity: 0 } }
+    @keyframes article { 0%, 11.5%, 36.5%, 61.5%, 86.5%, 100% { opacity: 0 } 13%, 35%, 63%, 85% { opacity: 1 } }
+    @keyframes label { 0%, 38%, 60%, 100% { opacity: 0 } 39%, 59% { opacity: 1 } }
+    @keyframes start { 0%, 36.5%, 61.5%, 100% { opacity: 0 } 38%, 60% { opacity: 1 } }
   </style>
   <rect class="paper" width="900" height="312" rx="22" fill="url(#backdrop)"/>
   <g transform="translate(34 28)">
@@ -127,7 +130,7 @@
         <g class="one"><use href="#google" x="50" y="15"/><text x="68" y="20">Google</text></g>
         <g class="two"><use href="#github" x="228" y="15"/><text x="246" y="20">GitHub</text></g>
         <g class="three"><use href="#wiki" x="395" y="15"/><text x="412" y="20">Wikipedia</text></g>
-        <text class="start" opacity="0" x="461" y="20" text-anchor="middle">Start Page</text>
+        <text class="start new-label" opacity="0" x="461" y="20" text-anchor="middle">Start Page</text>
       </g>
       <!-- Simplified views of the repository, Wikipedia and Safari's Start Page. -->
       <g class="repo" transform="translate(26 108)">
