@@ -2,7 +2,9 @@
 
 **Two fingers to scroll. Three for tabs. Four for windows and desktops.**
 
-Three Finger Tabs is a small, open-source macOS utility for switching, opening and closing tabs with three fingers. It filters stray scrolling while you swipe and gives a fourth finger time to land before sending a shortcut. It runs locally, with no network calls or automatic updates.
+Three Finger Tabs is a small, open-source macOS utility for switching, opening and closing tabs with three fingers. It runs locally, with no network calls or automatic updates.
+
+It builds on Nick Ostrovsky’s [threefinger](https://github.com/firedev/threefinger). Three Finger Tabs adds scroll filtering, a short delay to catch four-finger gestures, and its own update and rollback tools.
 
 If you already swipe with four fingers to move between desktops and full-screen apps on macOS, use the same motion with three fingers to move between tabs. Imagine sliding the whole row of tabs under your fingers. **Swipe from right to left to bring the tab on the right into view.** Swipe from left to right to bring back the tab on the left.
 
@@ -77,7 +79,7 @@ An unchanged installation stays running. An update saves one previous version in
 
 ## Configure
 
-The installer uses [the default gestures](Config/threefinger.example.json) above when it creates `~/.config/threefinger.json`. If you already have a configuration from [threefinger](https://github.com/firedev/threefinger), the installer preserves it. This fork reverses the upstream horizontal defaults and uses ANSI key positions. Edit the actions there to change directions or shortcuts. The optional top-level `threshold` defaults to `0.08` of the trackpad dimension along the swipe axis. See [Configuration.swift](Sources/Configuration.swift) for keys and modifiers.
+The installer uses [the default gestures](Config/threefinger.example.json) above when it creates `~/.config/threefinger.json`. If you already have a configuration from [threefinger](https://github.com/firedev/threefinger), the installer preserves it. On a fresh install, Three Finger Tabs reverses threefinger’s default horizontal shortcuts and uses ANSI key positions. Edit the JSON to change directions or shortcuts. The optional top-level `threshold` defaults to `0.08` of the trackpad dimension along the swipe axis. See [Configuration.swift](Sources/Configuration.swift) for keys and modifiers.
 
 Use one entry per gesture. Omit a gesture to disable its shortcut. At least one mapping is required, each with a nonempty `to` array. Use `"type": "basic"` or omit `type`. If specified, `threshold` must be greater than 0 and less than 1. Unknown properties, keys or modifiers invalidate the entire file.
 
@@ -103,8 +105,14 @@ Raw touches and scroll events arrive separately. Early scroll movement can slip 
 
 For a hardware check, use spare tabs. Try two-finger momentum before and after each swipe, briefly add a third finger mid-scroll, interrupt a downward swipe, then test all four shortcuts, four-finger Spaces and Mission Control, and sleep followed by wake. Simulations cannot verify these macOS interactions.
 
+## Report a problem
+
+[Open an issue](https://github.com/JelleWolbers/three-finger-tabs/issues) for Three Finger Tabs. Include the macOS and utility versions, the app you were using, and what happened when you swiped. Mention whether you used a built-in or external trackpad.
+
 ## Credits and license
 
-Jelle Wolbers maintains Three Finger Tabs, a fork of [threefinger v1.2.0](https://github.com/firedev/threefinger/tree/v1.2.0) by Nick Ostrovsky. The multitouch declarations come from [M5MultitouchSupport](https://github.com/mhuusko5/M5MultitouchSupport) by Mathew Huusko V.
+Jelle Wolbers maintains Three Finger Tabs independently. The project began with [threefinger v1.2.0](https://github.com/firedev/threefinger/tree/v1.2.0) by Nick Ostrovsky, whose Swift implementation provided the foundation for recognizing swipes and sending shortcuts. The repository retains the original Git history.
 
-Three Finger Tabs is distributed under the [MIT license](LICENSE). Include the license and [third-party notices](THIRD-PARTY-NOTICES.md) when redistributing the utility. See the [changelog](CHANGELOG.md) for changes since upstream.
+The multitouch declarations in [Sources/mt.h](Sources/mt.h) come from [M5MultitouchSupport](https://github.com/mhuusko5/M5MultitouchSupport) by Mathew Huusko V.
+
+Three Finger Tabs is distributed under the [MIT license](LICENSE). Include the license and [third-party notices](THIRD-PARTY-NOTICES.md) when redistributing the utility. See the [changelog](CHANGELOG.md) for the history of Three Finger Tabs.
