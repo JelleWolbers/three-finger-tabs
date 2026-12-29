@@ -23,7 +23,7 @@ Three Finger Tabs sends shortcuts to the focused app. In some apps, **⌘W close
 
 ## Install
 
-You need an Apple silicon Mac and Apple Command Line Tools. If necessary, run `xcode-select --install` first. Use your regular macOS account.
+You need an Apple silicon Mac running macOS 13 or later and Apple Command Line Tools with Swift 6. Check the compiler with `xcrun swiftc --version`. If necessary, run `xcode-select --install` first. Use your regular macOS account.
 
 1. In System Settings → Trackpad → More Gestures, set switching full-screen apps, Mission Control and App Exposé to four fingers.
 2. Disable any other threefinger service before installing. The [installer](Scripts/manage.sh) checks for known jobs and login agents. It leaves Homebrew and existing configuration files alone.
@@ -91,7 +91,7 @@ After editing, run `make restart`. Validation errors leave the current process r
 
 ## Build and test without installing
 
-Run `make` to compile or `make test check` to run the gesture simulations, configuration checks and installation tests. The tests simulate launchd in a temporary home under `.build/`. Run `make stage` to inspect a staged installation, or `make clean` to remove build artifacts.
+Run `make` to compile or `make test check` to run the gesture simulations, device lifecycle checks, configuration checks and installation tests. The tests simulate launchd in a temporary home under `.build/`. Run `make stage` to inspect a staged installation, or `make clean` to remove build artifacts.
 
 ## How it works
 
@@ -100,6 +100,8 @@ The private MultitouchSupport framework supplies touch positions. A session even
 Each uninterrupted three-finger contact gets a 45 ms window for a fourth finger to land. A quick flick can finish early if all fingers lift together. Dropping to one or two fingers cancels a pending shortcut. A fourth finger cancels recognition until all fingers lift.
 
 Once two fingers move past the configured threshold, scrolling takes priority until all fingers lift. Lift your hand before starting a new swipe. A 65 ms release window and a renewable 200 ms momentum window catch trailing scroll events after a swipe.
+
+At startup and after wake, the utility scans for trackpads. It clears pending swipes before reconnecting. If you connect a new trackpad while the Mac is awake, run `make restart` to rescan.
 
 Raw touches and scroll events arrive separately. Early scroll movement can slip through, a late fourth finger can arrive after a shortcut, and another continuous scrolling device can be affected. A macOS update may break the private framework.
 

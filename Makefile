@@ -1,7 +1,7 @@
 BUILD := .build
 BIN := $(BUILD)/three-finger-tabs
 SOURCES := $(wildcard Sources/*.swift)
-SWIFTC := xcrun swiftc -module-cache-path $(BUILD)/modules
+SWIFTC := xcrun swiftc -swift-version 6 -module-cache-path $(BUILD)/modules
 .PHONY: all test check clean
 
 all: $(BIN)
@@ -13,10 +13,11 @@ $(BUILD)/Version.swift: VERSION | $(BUILD)
 	@grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.-]+)?$$' VERSION
 	printf 'let buildVersion = "%s"\n' "$$(cat VERSION)" > $@
 
-$(BIN): $(SOURCES) Sources/mt.h $(BUILD)/Version.swift
-	$(SWIFTC) -O -import-objc-header Sources/mt.h $(SOURCES) $(BUILD)/Version.swift -o $@
+$(BIN): $(SOURCES) Sources/Bridge.h Sources/mt.h $(BUILD)/Version.swift
+	$(SWIFTC) -O -import-objc-header Sources/Bridge.h $(SOURCES) $(BUILD)/Version.swift -o $@
 
-$(BUILD)/tests: Sources/Gesture.swift Tests/GestureTests.swift | $(BUILD)
+$(BUILD)/tests: Sources/Gesture.swift Sources/GestureRouter.swift Sources/DeviceSession.swift \
+                Tests/GestureTests.swift Tests/DeviceTests.swift | $(BUILD)
 	$(SWIFTC) $^ -o $@
 
 test: $(BUILD)/tests

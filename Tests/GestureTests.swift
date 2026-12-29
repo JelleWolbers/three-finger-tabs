@@ -1,5 +1,5 @@
 @main struct Tests {
-    static func main() {
+    @MainActor static func main() {
         var g = Gesture()
         var checks = 0
         func check(_ condition: Bool, line: Int = #line) {
@@ -152,5 +152,6 @@
         check(!block(0.81, began: true))
         check(!block(0.82, momentum: .active))
         print("Passed \(checks) simulated checks")
+        testDevices()
     }
 }

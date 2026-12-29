@@ -1,9 +1,10 @@
 import Cocoa
 
 // Subscribe only to wheel events. No keyboard, pointer, or native swipe events.
-let handler: CGEventTapCallBack = { _, kind, event, _ in
+private let scrollHandler: CGEventTapCallBack = { _, kind, event, _ in
     if kind == .tapDisabledByTimeout || kind == .tapDisabledByUserInput {
-        if let tap = tap { CGEvent.tapEnable(tap: tap, enable: true) }
+        // The tap source is installed exclusively on the main run loop.
+        MainActor.assumeIsolated { CGEvent.tapEnable(tap: port, enable: true) }
         return Unmanaged.passUnretained(event)
     }
     if kind != .scrollWheel || event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0 {
@@ -18,17 +19,19 @@ let handler: CGEventTapCallBack = { _, kind, event, _ in
     case Int64(CGMomentumScrollPhase.end.rawValue): momentum = .ended
     default: momentum = .active
     }
-    lock.lock()
-    defer { lock.unlock() }
-    // A scroll event does not reliably identify a trackpad. Never suppress
-    // when another device is actively doing a two- or four-finger gesture.
-    let other = tracks.values.contains { $0.prefersNativeScroll(at: now) }
-    if !other {
-        for id in Array(tracks.keys) {
-            if tracks[id]?.suppress(continuous: true, began: began, momentum: momentum, at: now) == true {
-                return nil
-            }
-        }
-    }
+    if router.suppress(began: began, momentum: momentum, at: now) { return nil }
     return Unmanaged.passUnretained(event)
+}
+
+@MainActor func makeScrollTap() -> CFMachPort {
+    guard
+        let port = CGEvent.tapCreate(
+            tap: .cgSessionEventTap, place: .headInsertEventTap,
+            options: .defaultTap, eventsOfInterest: 1 << CGEventType.scrollWheel.rawValue,
+            callback: scrollHandler, userInfo: nil)
+    else {
+        startupFailure("Cannot create the scroll filter. Check Accessibility, then restart.")
+    }
+    CGEvent.tapEnable(tap: port, enable: false)
+    return port
 }
