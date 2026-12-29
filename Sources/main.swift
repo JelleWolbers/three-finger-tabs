@@ -73,7 +73,8 @@ let frameCallback: MTFrameCallbackFunction = { device, touches, n, _, _ in
     }
     let id = UInt(bitPattern: device)
     lock.lock()
-    let action = tracks[id,default:Gesture()].touch(count, x:x/3, y:y/3,
+    let divisor = Float(max(count, 1))
+    let action = tracks[id,default:Gesture()].touch(count, x:x/divisor, y:y/divisor,
         at: ProcessInfo.processInfo.systemUptime, threshold:threshold)
     lock.unlock()
     if let name = action { fire(name) }

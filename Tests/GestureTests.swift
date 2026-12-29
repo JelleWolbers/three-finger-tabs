@@ -52,6 +52,72 @@
         touch(0,0.18); touch(3,0.2)
         check(!block(1.0))
         check(touch(2,1.1) == nil && !block(1.11))
+        // A pending close must never fire after a partial lift, even on a later release.
+        for remaining in [1, 2] {
+            g = Gesture()
+            touch(3, 0, 0.5, 0.5)
+            check(touch(3, 0.015, 0.5, 0.38) == nil)
+            check(touch(remaining, 0.020) == nil)
+            check(touch(remaining, 0.050) == nil)
+            check(touch(0, 0.125) == nil)
+        }
+
+        // A fresh third contact starts its own fourth-finger window.
+        g = Gesture()
+        touch(3, 0)
+        touch(2, 0.010)
+        touch(2, 0.110)
+        touch(3, 0.150, 0.5, 0.5)
+        check(touch(3, 0.163, 0.5, 0.38) == nil)
+        check(touch(4, 0.170) == nil)
+        check(touch(0, 0.200) == nil)
+
+        // A cancelled pending action must not survive into the next direction.
+        g = Gesture()
+        touch(3, 0, 0.5, 0.5)
+        touch(3, 0.015, 0.5, 0.38)
+        check(touch(2, 0.020) == nil && !block(0.021, 1))
+        touch(3, 0.040, 0.5, 0.5)
+        check(touch(3, 0.084, 0.5, 0.60) == nil)
+        check(touch(3, 0.086, 0.5, 0.60) == "three_finger_swipe_up")
+        touch(2, 0.090)
+        touch(3, 0.100)
+        check(touch(3, 0.180, 0, 0.2) == nil)
+        check(touch(0, 0.200) == nil)
+
+        // A third finger brushing an established two-finger scroll must not
+        // take it over, even if it stays down past the fourth-finger window.
+        for sign: Float in [-1, 1] {
+            g = Gesture()
+            touch(2, 0, 0.5, 0.5)
+            touch(2, 0.080, 0.5, 0.5 + sign * 0.14)
+            check(touch(3, 0.100, 0.5, 0.5) == nil && !block(0.101))
+            check(touch(3, 0.132, 0.5, 0.5 + sign * 0.09) == nil)
+            check(touch(3, 0.150, 0.5, 0.5 + sign * 0.12) == nil && !block(0.151))
+            check(touch(2, 0.160) == nil && !block(0.161))
+            check(touch(0, 0.180) == nil && !block(0.190, 0, 1))
+            touch(3, 0.200)
+            check(touch(3, 0.215, 0, 0.08) == nil)
+            check(touch(3, 0.225, 0, 0.081) == nil)
+            check(touch(0, 0.230) == "three_finger_swipe_up")
+        }
+        // A short two-finger landing before a swipe is still allowed.
+        g = Gesture()
+        touch(2, 0)
+        touch(2, 0.008, 0, 0.02)
+        check(g.prefersNativeScroll(at: 0.009))
+        touch(3, 0.010)
+        check(!g.prefersNativeScroll(at: 0.011))
+        check(touch(3, 0.080, 0, 0.08) == nil)
+        check(touch(3, 0.090, 0, 0.09) == "three_finger_swipe_up")
+
+        // Two fingers on an interrupted flick immediately regain scrolling.
+        g = Gesture()
+        touch(3, 0)
+        touch(3, 0.015, 0, 0.2)
+        check(touch(2, 0.020) == nil && g.prefersNativeScroll(at: 0.021))
+        check(touch(0, 0.024) == nil)
+        check(!block(0.030, 0, 1))
         print("Passed \(checks) simulated checks")
     }
 }
