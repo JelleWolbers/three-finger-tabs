@@ -31,12 +31,9 @@ check: $(BIN)
 clean:
 	rm -rf .build
 
-.PHONY: stage install uninstall
-stage: test check
-	Scripts/install.sh --stage
+.PHONY: stage install update rollback status restart uninstall
+stage install update: test check
+	Scripts/manage.sh $@
 
-install: test check
-	Scripts/install.sh --install
-
-uninstall:
-	Scripts/uninstall.sh --uninstall
+rollback status restart uninstall:
+	Scripts/manage.sh $@
