@@ -10,14 +10,14 @@ test "$(plutil -extract Label raw "$agent")" = local.three-finger-tabs
 test "$(plutil -extract RunAtLoad raw "$agent")" = true
 test "$(plutil -extract KeepAlive.SuccessfulExit raw "$agent")" = true
 test "$(plutil -extract KeepAlive.Crashed raw "$agent")" = true
-config="$stage/.config/threefinger.json"
+config="$stage/.config/three-finger-tabs-config.json"
 test "$(plutil -extract ProgramArguments raw "$agent")" = 1
 test "$(plutil -extract ProgramArguments.0 raw "$agent")" = "$base/three-finger-tabs"
 cmp .build/three-finger-tabs "$base/three-finger-tabs"
 test "$("$base/three-finger-tabs" --version)" = "three-finger-tabs $(cat VERSION)"
 cmp LICENSE "$base/LICENSE"
 cmp THIRD-PARTY-NOTICES.md "$base/THIRD-PARTY-NOTICES.md"
-cmp Config/threefinger.example.json "$config"
+cmp Config/three-finger-tabs-config.json "$config"
 "$base/three-finger-tabs" --validate "$config" >/dev/null
 if "$base/three-finger-tabs" --validate /dev/null 2>/dev/null; then exit 1; fi
 
@@ -37,7 +37,73 @@ reject rollback
 manage uninstall
 test ! -e "$agent"
 test ! -e "$base"
-cmp Config/threefinger.example.json "$config"
+cmp Config/three-finger-tabs-config.json "$config"
+
+# A previous release keeps using its own file after rollback. Never overwrite
+# either file, silently replace invalid settings, or follow a config symlink.
+legacy="$stage/.config/threefinger.json"
+test ! -e "$legacy"
+mv "$config" "$legacy"
+printf '\n' >> "$legacy"
+cp "$legacy" "$stage/mappings"
+ln -s "$legacy" "$config"
+reject install
+test -L "$config"
+unlink "$config"
+mv "$legacy" "$stage/saved"
+ln -s "$stage/saved" "$legacy"
+reject install
+test ! -e "$config"
+unlink "$legacy"
+mv "$stage/saved" "$legacy"
+manage install
+cmp "$stage/mappings" "$legacy"
+cmp "$legacy" "$config"
+test "$(stat -f %Lp "$config")" = 600
+manage uninstall
+cmp "$stage/mappings" "$legacy"
+cmp "$stage/mappings" "$config"
+
+# An existing new file takes precedence, including when it is invalid.
+echo '{}' > "$config"
+reject install
+grep -qx '{}' "$config"
+cp "$stage/mappings" "$config"
+echo '{}' > "$legacy"
+manage install
+manage restart
+cp "$mock/log" "$stage/before"
+mv "$config" "$stage/saved"
+reject update
+test ! -e "$config"
+cmp "$mock/log" "$stage/before"
+cp "$stage/mappings" "$legacy"
+manage update
+cmp "$mock/log" "$stage/before"
+cmp "$stage/saved" "$config"
+cmp "$stage/mappings" "$legacy"
+
+# Stand in for a pre-rename executable. Restart must validate the file that
+# the installed build uses even when both filenames exist.
+mv "$bin" "$stage/current"
+cat > "$bin" <<'STUB'
+#!/bin/bash
+case "$1" in
+    --version) echo 'three-finger-tabs 0.3.1' ;;
+    --validate) exec "$HOME/current" --validate "$2" ;;
+    *) exit 2 ;;
+esac
+STUB
+chmod 700 "$bin"
+echo '{}' > "$legacy"
+reject restart
+cmp "$mock/log" "$stage/before"
+cp "$stage/mappings" "$legacy"
+echo '{}' > "$config"
+manage restart
+mv "$stage/current" "$bin"
+cp "$stage/mappings" "$config"
+manage uninstall
 
 # Failed bootstrap cleans up its own files. Unrelated files and user config
 # must survive a retry and every subsequent operation.

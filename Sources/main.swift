@@ -53,7 +53,7 @@ guard validating || (args.isEmpty && getppid() == 1) else {
 let configURL =
     args.count == 2
     ? URL(fileURLWithPath: args[1])
-    : home.appendingPathComponent(".config/threefinger.json")
+    : home.appendingPathComponent(".config/three-finger-tabs-config.json")
 let actions: Actions
 let threshold: Float
 do {

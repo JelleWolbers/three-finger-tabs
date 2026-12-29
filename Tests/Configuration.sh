@@ -39,7 +39,7 @@ printf '%s\n' '{"threshold":0.1,"manipulators":[{"from":'"$down"',"to":[{"key_co
 "$bin" --validate "$tmp/config" > "$tmp/out"
 grep -Fq '⌘W → return_or_enter' "$tmp/out"
 grep -Fq 'Threshold 10%' "$tmp/out"
-"$bin" --validate Config/threefinger.example.json > "$tmp/out"
+"$bin" --validate Config/three-finger-tabs-config.json > "$tmp/out"
 for binding in 'left  ⌘⇧]' 'right  ⌘⇧[' 'up  ⌘T' 'down  ⌘W' 'Threshold 8%'; do
     grep -Fq "$binding" "$tmp/out"
 done

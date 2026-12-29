@@ -4,13 +4,13 @@ Run commands from the folder you cloned.
 
 ## Change a gesture
 
-Edit `~/.config/threefinger.json` and run `make restart`. If the file is invalid, the current settings stay active.
+Edit `~/.config/three-finger-tabs-config.json` and run `make restart`. If the file is invalid, the current settings stay active.
 
 - **Disable a swipe** by removing its entry from `manipulators`. Keep at least one entry.
 - **Change a shortcut** by editing its `key_code` and `modifiers`. Keys use US ANSI positions, so other layouts may behave differently.
 - **Require a longer swipe** by adding `"threshold": 0.12,` before `"manipulators"`. This raises the minimum travel from 8% to 12% of the trackpad’s width or height.
 
-Installation preserves existing settings, including those from threefinger. If left and right seem reversed, compare your file with the [defaults](../Config/threefinger.example.json).
+Install and update keep the new file if it exists. Otherwise they copy your old `~/.config/threefinger.json` if present. The files stay separate. Compare your settings with the [defaults](../Config/three-finger-tabs-config.json) if left and right seem reversed.
 
 ## Update or remove
 
@@ -20,7 +20,7 @@ On a clean copy of `master`, review the [changelog](../CHANGELOG.md) before upda
 git pull --ff-only && make update
 ```
 
-Use `make rollback` to restore the previous installation. Both versions use your current settings. macOS may ask you to approve Accessibility again after either change.
+Use `make rollback` to restore the previous installation. A rollback to a build from before 0.4.0 uses the old file again. macOS may ask you to approve Accessibility again after either change.
 
 `make uninstall` removes the utility and its backup, keeping your configuration.
 

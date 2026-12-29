@@ -6,6 +6,7 @@ All notable changes to Three Finger Tabs are recorded here using [Keep a Changel
 
 ### Changed
 
+- Settings now live in `~/.config/three-finger-tabs-config.json`. Install and update copy the old `~/.config/threefinger.json` only if the new file is missing. Older builds still use the original file after rollback.
 - Building from source now requires a Swift 6 compiler. Existing JSON files, swipe directions and timing thresholds are unchanged.
 
 ### Fixed

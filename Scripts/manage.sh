@@ -16,7 +16,8 @@ job="$domain/$label"
 support="$root/Library/Application Support"
 base="$support/ThreeFingerTabs"
 agent="$root/Library/LaunchAgents/$label.plist"
-config="$root/.config/threefinger.json"
+config="$root/.config/three-finger-tabs-config.json"
+legacy_config="$root/.config/threefinger.json"
 exe=three-finger-tabs
 previous="$base/.previous"
 files=("$exe" LICENSE THIRD-PARTY-NOTICES.md)
@@ -209,10 +210,40 @@ if [[ "$mode" == uninstall ]]; then
     exit 0
 fi
 if [[ "$mode" != stage ]]; then check_conflicts; fi
-if exists "$config"; then regular "$config" || fail "Expected a regular configuration file."; fi
+
+# Restart and rollback must validate the file read by the target executable.
+# The local prototype predates independent version numbering.
+validate_config() {
+    local binary=$1 path="$config" version
+    if [[ "$mode" == restart || "$mode" == rollback ]]; then
+        version=$("$binary" --version)
+        case "$version" in
+            "three-finger-tabs 1.2.0+scroll.1"|"three-finger-tabs 0.2.0"|"three-finger-tabs 0.3."*)
+                path="$legacy_config" ;;
+        esac
+    elif ! exists "$path"; then
+        local source
+        if exists "$legacy_config"; then
+            regular "$legacy_config" || fail "Expected a regular file: $legacy_config"
+            source="$legacy_config"
+        elif [[ "$mode" == install || "$mode" == stage ]]; then
+            source=Config/three-finger-tabs-config.json
+        else
+            fail "Missing configuration: $path"
+        fi
+        # Reject invalid old settings before creating a new file. Never
+        # overwrite either copy, even if a file appears during validation.
+        "$binary" --validate "$source" >/dev/null
+        (set -C; cat "$source" > "$path")
+        echo "Created $path from $source."
+    fi
+    regular "$path" || fail "Expected a regular configuration file: $path"
+    "$binary" --validate "$path"
+}
+
 if [[ "$mode" == restart ]]; then
     regular "$base/enabled" || fail "The local installation is disabled."
-    "$base/$exe" --validate "$config"
+    validate_config "$base/$exe"
     stop_job
     start_job
     exit 0
@@ -238,10 +269,7 @@ if [[ "$mode" == install || "$mode" == stage ]]; then
         if exists "$path"; then fail "Existing file: $path. Use make update for a managed install."; fi
     done
     mkdir -p "$(dirname "$agent")" "$root/.config" "$base"
-    if ! exists "$config"; then
-        install -m 600 Config/threefinger.example.json "$config"
-    fi
-    "$candidate/$exe" --validate "$config"
+    validate_config "$candidate/$exe"
     if [[ "$mode" == install ]]; then recover=fresh; fi
     apply_snapshot "$candidate"
     touch "$base/enabled" "$base/.managed-v1"
@@ -252,7 +280,7 @@ if [[ "$mode" == install || "$mode" == stage ]]; then
 fi
 
 regular "$base/enabled" || fail "The local installation is disabled. Enable it before changing versions."
-"$candidate/$exe" --validate "$config"
+validate_config "$candidate/$exe"
 mkdir "$work/current"
 for name in "${files[@]}"; do
     regular "$base/$name" || fail "Incomplete installation."

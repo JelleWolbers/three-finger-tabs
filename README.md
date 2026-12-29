@@ -37,7 +37,7 @@ Run these from the folder you cloned.
 | Command | What it does |
 | --- | --- |
 | `make status` | Check the version and whether the utility is running. |
-| `make restart` | Apply changes to `~/.config/threefinger.json`. |
+| `make restart` | Apply changes to `~/.config/three-finger-tabs-config.json`. |
 | `make update` | Install the version in this folder. |
 | `make rollback` | Restore the previous installation. |
 | `make uninstall` | Remove the utility and keep your settings. |
