@@ -25,6 +25,7 @@ test: $(BUILD)/tests
 check: $(BIN)
 	$(BIN) --version
 	$(BIN) --validate Config/threefinger.example.json
+	Tests/Configuration.sh
 	Tests/Packaging.sh
 
 clean:

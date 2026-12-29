@@ -10,13 +10,13 @@ func status(_ message: String) {
     try? "\(getpid()) \(message)\n".write(to: statusFile, atomically: true, encoding: .utf8)
 }
 func err(_ s: String) { FileHandle.standardError.write(Data((s + "\n").utf8)) }
-if CommandLine.arguments.contains("--check") {
+let args = Array(CommandLine.arguments.dropFirst())
+if args == ["--check"] {
     print((try? String(contentsOf:statusFile,encoding:.utf8)) ?? "No status", terminator:"")
     exit(0)
 }
-if CommandLine.arguments.contains("--version") { print("three-finger-tabs \(buildVersion)"); exit(0) }
-let args = Array(CommandLine.arguments.dropFirst())
-let validating = args.first == "--validate" && args.count <= 2
+if args == ["--version"] { print("three-finger-tabs \(buildVersion)"); exit(0) }
+let validating = args == ["--validate"] || (args.count == 2 && args[0] == "--validate" && !args[1].hasPrefix("-"))
 guard validating || (args.isEmpty && getppid() == 1) else {
     err("Run via launchd, or use --check, --version, --validate [file].")
     exit(2)
@@ -33,7 +33,12 @@ do {
     exit(1)
 }
 if validating {
-    for key in actions.keys.sorted() { print(key, actions[key]!) }
+    for gesture in GESTURES {
+        guard let sequence = actions[gesture] else { continue }
+        let direction = gesture.replacingOccurrences(of: "three_finger_swipe_", with: "")
+        print(direction, sequence.map { $0.display }.joined(separator: " → "), separator: "  ")
+    }
+    print(String(format: "Threshold %g%%", threshold * 100))
     exit(0)
 }
 let axTrusted = AXIsProcessTrustedWithOptions(
@@ -49,10 +54,10 @@ if !axTrusted {
 func fire(_ gesture: String) {
     guard let seq = actions[gesture] else { return } // unmapped gesture: fire nothing
     let src = CGEventSource(stateID: .hidSystemState)
-    for (key, flags) in seq {
+    for shortcut in seq {
         for down in [true, false] {
-            let e = CGEvent(keyboardEventSource: src, virtualKey: key, keyDown: down)
-            e?.flags = flags
+            let e = CGEvent(keyboardEventSource: src, virtualKey: shortcut.key, keyDown: down)
+            e?.flags = shortcut.flags
             e?.post(tap: .cghidEventTap)
         }
     }
