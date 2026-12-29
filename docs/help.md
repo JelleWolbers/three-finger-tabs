@@ -14,7 +14,7 @@ Install and update keep the new file if it exists. Otherwise they copy your old 
 
 ## Update or remove
 
-On a clean copy of `master`, review the [changelog](../CHANGELOG.md) before updating.
+On a clean copy of `main`, review the [changelog](../CHANGELOG.md) before updating.
 
 ```sh
 git pull --ff-only && make update
