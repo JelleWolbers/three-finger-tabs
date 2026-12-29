@@ -1,9 +1,19 @@
+enum Direction: String, CaseIterable, Sendable {
+    case left, right, up, down
+
+    var gestureName: String { "three_finger_swipe_\(rawValue)" }
+}
+
+enum Momentum: Sendable {
+    case none, active, ended
+}
+
 // One recognizer per trackpad. Times are monotonic seconds, positions normalized.
 struct Gesture {
     private enum State {
         case idle
         case two(x: Float, y: Float)
-        case tracking(start: Double, x: Float, y: Float, pending: String?)
+        case tracking(start: Double, x: Float, y: Float, pending: Direction?)
         case fired
         case nativeUntilLift
     }
@@ -31,8 +41,10 @@ struct Gesture {
         return count == 2 && now > tailUntil
     }
 
-    mutating func touch(_ fingers: Int, x: Float, y: Float, at now: Double,
-                        threshold: Float) -> String? {
+    mutating func touch(
+        _ fingers: Int, x: Float, y: Float, at now: Double,
+        threshold: Float
+    ) -> Direction? {
         if count > 0 && now - lastFrame > Self.staleContact { self = Gesture() }
         let previous = count
         count = fingers
@@ -53,7 +65,7 @@ struct Gesture {
         if fingers == 0 {
             defer { state = .idle }
             // Only a direct full lift completes an early flick.
-            if case let .tracking(_, _, _, pending?) = state { return pending }
+            if case .tracking(_, _, _, let pending?) = state { return pending }
             return nil
         }
         if case .fired = state {
@@ -65,7 +77,7 @@ struct Gesture {
             clearSuppression()
             // Once two fingers have travelled the swipe threshold, a third
             // contact belongs to that scroll until the hand lifts.
-            if case let .two(ox, oy) = state {
+            if case .two(let ox, let oy) = state {
                 if abs(x - ox) > threshold || abs(y - oy) > threshold {
                     state = .nativeUntilLift
                 }
@@ -79,18 +91,20 @@ struct Gesture {
             return nil
         }
 
-        guard case let .tracking(start, ox, oy, pending) = state else {
+        guard case .tracking(let start, let ox, let oy, let pending) = state else {
             state = .tracking(start: now, x: x, y: y, pending: nil)
             return nil
         }
-        let dx = x - ox, dy = y - oy
-        let action: String
-        if let pending = pending {
+        let dx = x - ox
+        let dy = y - oy
+        // Keep horizontal priority when both axes cross the threshold together.
+        let action: Direction
+        if let pending {
             action = pending
         } else if abs(dx) > threshold {
-            action = dx < 0 ? "three_finger_swipe_left" : "three_finger_swipe_right"
+            action = dx < 0 ? .left : .right
         } else if abs(dy) > threshold {
-            action = dy < 0 ? "three_finger_swipe_down" : "three_finger_swipe_up"
+            action = dy < 0 ? .down : .up
         } else {
             return nil
         }
@@ -102,16 +116,16 @@ struct Gesture {
         return action
     }
 
-    mutating func suppress(continuous: Bool, phase: Int64, momentum: Int64, at now: Double) -> Bool {
+    mutating func suppress(continuous: Bool, began: Bool, momentum: Momentum, at now: Double) -> Bool {
         guard continuous else { return false }
         if case .nativeUntilLift = state { return false }
         if count == 3 && now - lastFrame < Self.frameLifetime { return true }
-        if momentum != 0 {
+        if momentum != .none {
             guard now <= momentumUntil else { return false }
-            momentumUntil = momentum == 3 ? -.infinity : now + Self.momentumWindow
+            momentumUntil = momentum == .ended ? -.infinity : now + Self.momentumWindow
             return true
         }
-        if count == 0 && phase & 1 != 0 { clearSuppression() }
+        if count == 0 && began { clearSuppression() }
         return now <= tailUntil
     }
 }

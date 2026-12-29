@@ -3,7 +3,7 @@ import Cocoa
 // Subscribe only to wheel events. No keyboard, pointer, or native swipe events.
 let handler: CGEventTapCallBack = { _, kind, event, _ in
     if kind == .tapDisabledByTimeout || kind == .tapDisabledByUserInput {
-        if let tap = tap { CGEvent.tapEnable(tap: tap, enable:true) }
+        if let tap = tap { CGEvent.tapEnable(tap: tap, enable: true) }
         return Unmanaged.passUnretained(event)
     }
     if kind != .scrollWheel || event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0 {
@@ -11,7 +11,13 @@ let handler: CGEventTapCallBack = { _, kind, event, _ in
     }
     let now = ProcessInfo.processInfo.systemUptime
     let phase = event.getIntegerValueField(.scrollWheelEventScrollPhase)
-    let momentum = event.getIntegerValueField(.scrollWheelEventMomentumPhase)
+    let began = phase & Int64(CGScrollPhase.began.rawValue) != 0
+    let momentum: Momentum
+    switch event.getIntegerValueField(.scrollWheelEventMomentumPhase) {
+    case Int64(CGMomentumScrollPhase.none.rawValue): momentum = .none
+    case Int64(CGMomentumScrollPhase.end.rawValue): momentum = .ended
+    default: momentum = .active
+    }
     lock.lock()
     defer { lock.unlock() }
     // A scroll event does not reliably identify a trackpad. Never suppress
@@ -19,7 +25,7 @@ let handler: CGEventTapCallBack = { _, kind, event, _ in
     let other = tracks.values.contains { $0.prefersNativeScroll(at: now) }
     if !other {
         for id in Array(tracks.keys) {
-            if tracks[id]?.suppress(continuous:true, phase:phase, momentum:momentum, at:now) == true {
+            if tracks[id]?.suppress(continuous: true, began: began, momentum: momentum, at: now) == true {
                 return nil
             }
         }

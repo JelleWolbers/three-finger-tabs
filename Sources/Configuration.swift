@@ -1,7 +1,7 @@
 import Cocoa
 
 // Karabiner key_code names → macOS virtual keycodes (ANSI layout, kVK_*)
-let KEY_CODES: [String: CGKeyCode] = [
+private let keyCodes: [String: CGKeyCode] = [
     "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9,
     "b": 11, "q": 12, "w": 13, "e": 14, "r": 15, "y": 16, "t": 17, "o": 31, "u": 32,
     "i": 34, "p": 35, "l": 37, "j": 38, "k": 40, "n": 45, "m": 46,
@@ -14,10 +14,9 @@ let KEY_CODES: [String: CGKeyCode] = [
     "f9": 101, "f10": 109, "f11": 103, "f12": 111,
 ]
 // CGEventFlags can't distinguish left/right, so "left_command" == "command"
-let MOD_FLAGS: [String: CGEventFlags] = [
+private let modifierFlags: [String: CGEventFlags] = [
     "command": .maskCommand, "option": .maskAlternate, "shift": .maskShift, "control": .maskControl,
 ]
-let GESTURES = ["three_finger_swipe_left", "three_finger_swipe_right", "three_finger_swipe_up", "three_finger_swipe_down"]
 
 struct ConfigurationError: Error, CustomStringConvertible {
     let description: String
@@ -40,8 +39,8 @@ private func path(_ keys: [CodingKey]) -> String {
     }
 }
 
-private extension Decoder {
-    func fields<Key: CodingKey>(_ type: Key.Type) throws -> KeyedDecodingContainer<Key> {
+extension Decoder {
+    fileprivate func fields<Key: CodingKey>(_ type: Key.Type) throws -> KeyedDecodingContainer<Key> {
         let raw = try container(keyedBy: Field.self)
         for key in raw.allKeys where Key(stringValue: key.stringValue) == nil {
             throw ConfigurationError("\(path(codingPath)): unknown property '\(key.stringValue)'")
@@ -68,7 +67,7 @@ private struct Config: Decodable {
 }
 
 private struct Manipulator: Decodable {
-    let gesture: String
+    let gesture: Direction
     let sequence: [Shortcut]
     enum Key: String, CodingKey { case type, from, to }
     enum Source: String, CodingKey { case gesture }
@@ -79,12 +78,13 @@ private struct Manipulator: Decodable {
             throw ConfigurationError("\(path(decoder.codingPath)).type must be 'basic'")
         }
         let source = try fields.superDecoder(forKey: .from).fields(Source.self)
-        gesture = try source.decode(String.self, forKey: .gesture)
-        guard GESTURES.contains(gesture) else {
-            throw ConfigurationError("\(path(decoder.codingPath)): unknown gesture '\(gesture)'")
+        let name = try source.decode(String.self, forKey: .gesture)
+        guard let direction = Direction.allCases.first(where: { $0.gestureName == name }) else {
+            throw ConfigurationError("\(path(decoder.codingPath)): unknown gesture '\(name)'")
         }
+        gesture = direction
         sequence = try fields.decode([Shortcut].self, forKey: .to)
-        guard !sequence.isEmpty else { throw ConfigurationError("\(gesture).to cannot be empty") }
+        guard !sequence.isEmpty else { throw ConfigurationError("\(gesture.gestureName).to cannot be empty") }
     }
 }
 
@@ -97,30 +97,32 @@ struct Shortcut: Decodable {
     init(from decoder: Decoder) throws {
         let fields = try decoder.fields(Key.self)
         let name = try fields.decode(String.self, forKey: .key_code)
-        guard let code = KEY_CODES[name] else {
+        guard let code = keyCodes[name] else {
             throw ConfigurationError("\(path(decoder.codingPath)): unknown key_code '\(name)'")
         }
         key = code
         var mask = CGEventFlags()
-        let modifiers = fields.contains(.modifiers) ? try fields.decode([String].self, forKey: .modifiers) : []
+        let modifiers =
+            fields.contains(.modifiers) ? try fields.decode([String].self, forKey: .modifiers) : []
         for modifier in modifiers {
             let prefix = ["left_", "right_"].first { modifier.hasPrefix($0) } ?? ""
             let base = String(modifier.dropFirst(prefix.count))
-            guard let flag = MOD_FLAGS[base] else {
+            guard let flag = modifierFlags[base] else {
                 throw ConfigurationError("\(path(decoder.codingPath)): unknown modifier '\(modifier)'")
             }
             mask.insert(flag)
         }
         flags = mask
         let symbols: [(CGEventFlags, String)] = [
-            (.maskControl, "⌃"), (.maskAlternate, "⌥"), (.maskCommand, "⌘"), (.maskShift, "⇧")
+            (.maskControl, "⌃"), (.maskAlternate, "⌥"), (.maskCommand, "⌘"), (.maskShift, "⇧"),
         ]
-        let label = ["open_bracket": "[", "close_bracket": "]"][name] ?? (name.count == 1 ? name.uppercased() : name)
+        let label =
+            ["open_bracket": "[", "close_bracket": "]"][name] ?? (name.count == 1 ? name.uppercased() : name)
         display = symbols.filter { mask.contains($0.0) }.map { $0.1 }.joined() + label
     }
 }
 
-typealias Actions = [String: [Shortcut]]
+typealias Actions = [Direction: [Shortcut]]
 
 func loadConfiguration(_ url: URL) throws -> (Actions, Float) {
     let config: Config
@@ -129,14 +131,16 @@ func loadConfiguration(_ url: URL) throws -> (Actions, Float) {
     } catch DecodingError.keyNotFound(let key, let context) {
         throw ConfigurationError("\(path(context.codingPath)): missing '\(key.stringValue)'")
     } catch DecodingError.typeMismatch(_, let context),
-            DecodingError.valueNotFound(_, let context),
-            DecodingError.dataCorrupted(let context) {
-        throw ConfigurationError("\(path(context.codingPath)): invalid JSON or value. \(context.debugDescription)")
+        DecodingError.valueNotFound(_, let context),
+        DecodingError.dataCorrupted(let context)
+    {
+        throw ConfigurationError(
+            "\(path(context.codingPath)): invalid JSON or value. \(context.debugDescription)")
     }
     var actions = Actions()
     for mapping in config.manipulators {
         guard actions[mapping.gesture] == nil else {
-            throw ConfigurationError("duplicate gesture '\(mapping.gesture)'")
+            throw ConfigurationError("duplicate gesture '\(mapping.gesture.gestureName)'")
         }
         actions[mapping.gesture] = mapping.sequence
     }

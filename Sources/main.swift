@@ -52,10 +52,9 @@ do {
     exit(1)
 }
 if validating {
-    for gesture in GESTURES {
+    for gesture in Direction.allCases {
         guard let sequence = actions[gesture] else { continue }
-        let direction = gesture.replacingOccurrences(of: "three_finger_swipe_", with: "")
-        print(direction, sequence.map { $0.display }.joined(separator: " → "), separator: "  ")
+        print(gesture.rawValue, sequence.map { $0.display }.joined(separator: " → "), separator: "  ")
     }
     print(String(format: "Threshold %g%%", threshold * 100))
     exit(0)
@@ -70,7 +69,7 @@ if !axTrusted {
     CFRunLoopRun()
     exit(1)
 }
-func fire(_ gesture: String) {
+func fire(_ gesture: Direction) {
     guard let seq = actions[gesture] else { return } // unmapped gesture: fire nothing
     let src = CGEventSource(stateID: .hidSystemState)
     for shortcut in seq {
