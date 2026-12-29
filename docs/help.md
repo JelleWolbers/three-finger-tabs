@@ -1,0 +1,36 @@
+# Three Finger Tabs help
+
+Run commands from the folder you cloned.
+
+## Change a gesture
+
+Edit `~/.config/threefinger.json` and run `make restart`. If the file is invalid, the current settings stay active.
+
+- **Disable a swipe** by removing its entry from `manipulators`. Keep at least one entry.
+- **Change a shortcut** by editing its `key_code` and `modifiers`. Keys use US ANSI positions, so other layouts may behave differently.
+- **Require a longer swipe** by adding `"threshold": 0.12,` before `"manipulators"`. This raises the minimum travel from 8% to 12% of the trackpad’s width or height.
+
+Installation preserves existing settings, including those from threefinger. If left and right seem reversed, compare your file with the [defaults](../Config/threefinger.example.json).
+
+## Update or remove
+
+On a clean copy of `master`, review the [changelog](../CHANGELOG.md) before updating.
+
+```sh
+git pull --ff-only && make update
+```
+
+Use `make rollback` to restore the previous installation. Both versions use your current settings. macOS may ask you to approve Accessibility again after either change.
+
+`make uninstall` removes the utility and its backup, keeping your configuration.
+
+## Troubleshooting
+
+Start with `make status`.
+
+- **Waiting for Accessibility** — Add the installed executable in Privacy & Security. Press ⌘⇧G in the file picker and paste `~/Library/Application Support/ThreeFingerTabs/three-finger-tabs`.
+- **Conflicting service** — Stop the other gesture utility and disable its login item before trying again.
+- **No trackpad detected** — Check the connection and Input Monitoring. Run `make restart` after connecting a new trackpad.
+- **Active, but the wrong action happens** — Try the keyboard shortcut directly in the same app. Shortcuts vary by app and keyboard layout.
+
+The utility relies on a private macOS framework that can change with system updates. When [reporting an issue](https://github.com/JelleWolbers/three-finger-tabs/issues), include your macOS version, utility version, app and trackpad model.

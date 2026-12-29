@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="312" viewBox="0 0 900 312" role="img" aria-labelledby="title description">
+  <title id="title">Three-finger tab navigation</title>
+  <desc id="description">An illustration of Safari. Swipe left from GitHub to Wikipedia, up to open a fourth tab, down to close it and right to return to GitHub.</desc>
+  <defs>
+    <linearGradient id="backdrop" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f2f6fc"/>
+      <stop offset="1" stop-color="#e4ecf7"/>
+    </linearGradient>
+    <linearGradient id="aluminum" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#e7ecf2"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#83befa"/>
+      <stop offset="1" stop-color="#e4f5ff"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#8acef8"/>
+      <stop offset="1" stop-color="#3e92df"/>
+    </linearGradient>
+    <filter id="shadow" x="-25%" y="-30%" width="150%" height="180%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#183658" flood-opacity=".12"/>
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#183658" flood-opacity=".09"/>
+    </filter>
+    <clipPath id="window"><rect width="544" height="256" rx="16"/></clipPath>
+    <clipPath id="mountain"><rect width="156" height="104" rx="6"/></clipPath>
+    <g id="google">
+      <path d="M7 3A8 8 0 0 0-5.7 5.7" fill="none" stroke="#4285f4" stroke-width="3.7"/>
+      <path d="M-7 4A8 8 0 0 0 6 5" fill="none" stroke="#34a853" stroke-width="3.7"/>
+      <path d="M-7.2-3.5A8 8 0 0 0-7.2 3.5" fill="none" stroke="#fbbc04" stroke-width="3.7"/>
+      <path d="M-7.2-3.5A8 8 0 0 1 5.6-5.6" fill="none" stroke="#ea4335" stroke-width="3.7"/>
+      <path d="M0 0H8Q8 4 5 6" fill="none" stroke="#4285f4" stroke-width="3.7"/>
+    </g>
+    <g id="github">
+      <circle r="10" fill="#212b37"/>
+      <path d="m-2-4-4 4 4 4m4-8 4 4-4 4" stroke="white" fill="none" stroke-width="1.7" stroke-linejoin="round"/>
+    </g>
+    <text id="wiki" y="7" text-anchor="middle" style="font:22px Georgia,serif;fill:#181d22">W</text>
+    <g id="touches">
+      <use href="#contact" x="-35" y="6"/>
+      <use href="#contact" y="-5"/>
+      <use href="#contact" x="35" y="6"/>
+    </g>
+    <g id="contact">
+      <circle r="16" fill="#0877ee" opacity=".14"/>
+      <circle r="11.5" fill="#177be8" stroke="#fff" stroke-width="2"/>
+    </g>
+    <path id="arrow" d="M-37 0H37M24 -13L37 0 24 13" fill="none" stroke="#116bd2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; font-weight: 500; fill: #344356 }
+    .caption { font-size: 22px; font-weight: 600; fill: #213751 }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #1c2838 }
+      .caption { fill: #f5f8ff }
+    }
+    /* The default frame doubles as the reduced-motion illustration. */
+    @media (prefers-reduced-motion: no-preference) {
+      .left, .up, .down, .right, .move, .selected, .article, .start, .repo, .one, .two, .three {
+        animation: 9.6s ease-in-out infinite;
+      }
+      .left { animation-name: left }
+      .up { animation-name: up }
+      .down { animation-name: down }
+      .right { animation-name: right }
+      .move { animation-name: motion }
+      .selected { animation-name: tab }
+      .one { animation-name: first }
+      .two { animation-name: second }
+      .three { animation-name: third }
+      .repo { animation-name: repo }
+      .article { animation-name: article }
+      .start { animation-name: start }
+    }
+    /* Left, up, down, right. Each contact lifts before the next swipe. */
+    @keyframes left { 0%, 20%, 99%, 100% { opacity: 1 } 23%, 96% { opacity: 0 } }
+    @keyframes up { 0%, 21%, 48%, 100% { opacity: 0 } 24%, 45% { opacity: 1 } }
+    @keyframes down { 0%, 46%, 73%, 100% { opacity: 0 } 49%, 70% { opacity: 1 } }
+    @keyframes right { 0%, 71%, 98%, 100% { opacity: 0 } 74%, 95% { opacity: 1 } }
+    @keyframes motion {
+      0%, 6%, 90%, 100% { transform: translate(42px, 26px) }
+      15%, 21% { transform: translate(-42px, 26px) }
+      23%, 31%, 65%, 71% { transform: translate(18px, 34px) }
+      40%, 56% { transform: translate(18px, -34px) }
+      73%, 81% { transform: translate(-42px, 26px) }
+      0%, 16%, 26%, 41%, 51%, 66%, 76%, 91%, 100% { opacity: 1 }
+      20%, 23%, 45%, 48%, 70%, 73%, 95%, 97% { opacity: 0 }
+    }
+    @keyframes tab {
+      0%, 9%, 89%, 100% { transform: translateX(177px) }
+      14%, 34%, 64%, 84% { transform: translateX(354px) }
+      39%, 59% { transform: translateX(398px) scaleX(.74) }
+    }
+    @keyframes first { 0%, 34%, 64%, 100% { transform: translateX(0) } 39%, 59% { transform: translateX(-22px) } }
+    @keyframes second { 0%, 34%, 64%, 100% { transform: translateX(0) } 39%, 59% { transform: translateX(-66px) } }
+    @keyframes third { 0%, 34%, 64%, 100% { transform: translateX(0) } 39%, 59% { transform: translateX(-110px) } }
+    @keyframes repo { 0%, 11%, 88%, 100% { opacity: 1 } 13%, 86% { opacity: 0 } }
+    @keyframes article { 0%, 11%, 38%, 61%, 88%, 100% { opacity: 0 } 13%, 36%, 63%, 86% { opacity: 1 } }
+    @keyframes start { 0%, 36%, 63%, 100% { opacity: 0 } 38%, 61% { opacity: 1 } }
+  </style>
+  <rect class="paper" width="900" height="312" rx="22" fill="url(#backdrop)"/>
+  <g transform="translate(34 28)">
+    <rect width="544" height="256" rx="16" fill="white" filter="url(#shadow)"/>
+    <g clip-path="url(#window)">
+      <!-- Safari toolbar -->
+      <rect width="544" height="87" fill="#f4f6fa"/>
+      <circle cx="23" cy="25" r="5.6" fill="#ff655e"/>
+      <circle cx="41" cy="25" r="5.6" fill="#ffbe44"/>
+      <circle cx="59" cy="25" r="5.6" fill="#30c85a"/>
+      <g fill="none" stroke="#566477" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+        <path d="m94 18-7 7 7 7m389-14v14m-7-7h14"/>
+        <path d="m117 18 7 7-7 7" opacity=".45"/>
+        <path d="M447 24v9h15v-9m-7.5 4V15m-4.5 4.5 4.5-4.5 4.5 4.5"/>
+        <rect x="508" y="21" width="13" height="12" rx="2.5"/>
+        <path d="M512 18h10q2 0 2 2v9"/>
+      </g>
+      <rect x="146" y="10" width="275" height="30" rx="10" fill="#e6ebf2"/>
+      <g text-anchor="middle">
+        <text class="repo" x="283" y="30">github.com</text>
+        <text class="article" opacity="0" x="283" y="30">en.wikipedia.org</text>
+        <text class="start" opacity="0" x="283" y="30" style="fill:#65748a">Search or enter website name</text>
+      </g>
+      <!-- Three tabs compress to make room for a fourth. -->
+      <rect y="49" width="544" height="38" fill="#e0e6ee"/>
+      <g transform="translate(9 53)">
+        <rect class="selected" transform="translate(177 0)" width="170" height="30" rx="8" fill="#fff" stroke="#d2dbe5"/>
+        <g class="one"><use href="#google" x="50" y="15"/><text x="68" y="20">Google</text></g>
+        <g class="two"><use href="#github" x="228" y="15"/><text x="246" y="20">GitHub</text></g>
+        <g class="three"><use href="#wiki" x="395" y="15"/><text x="412" y="20">Wikipedia</text></g>
+        <text class="start" opacity="0" x="461" y="20" text-anchor="middle">Start Page</text>
+      </g>
+      <!-- Simplified views of the repository, Wikipedia and Safari's Start Page. -->
+      <g class="repo" transform="translate(26 108)">
+        <path d="M1 0h13v16H1q-3-3 0-6h13M0 12V1" fill="none" stroke="#536379" stroke-width="1.6" stroke-linejoin="round"/>
+        <text x="25" y="13" style="font-size:16px;fill:#0965ce">JelleWolbers / <tspan font-weight="650">three-finger-tabs</tspan></text>
+        <rect y="34" width="492" height="96" rx="8" stroke="#d5dde8" fill="white"/>
+        <text x="19" y="66" style="font-size:22px;fill:#192333;font-weight:650">Three Finger Tabs</text>
+        <path d="M19 77H473" stroke="#e0e6ee"/>
+        <text x="19" y="106" style="font-size:15px">Switch, open and close tabs with three fingers on macOS.</text>
+      </g>
+      <g class="article" opacity="0" transform="translate(26 105)">
+        <text y="18" style="font:19px Georgia,serif;letter-spacing:2px">WIKIPEDIA</text>
+        <path d="M0 30H492" stroke="#c3cad4"/>
+        <text y="66" style="font:30px Georgia,serif;fill:#182334">Mount Fuji</text>
+        <path d="M0 78H301" stroke="#bdc7d4"/>
+        <path d="M3 96H284M3 110H297M3 124H215" stroke="#d9e0e9" stroke-width="6" stroke-linecap="round"/>
+        <g transform="translate(329 38)" clip-path="url(#mountain)">
+          <rect width="156" height="104" fill="url(#sky)"/>
+          <circle cx="121" cy="28" r="14" fill="#fff6d8"/>
+          <path d="M-12 77Q36 61 67 22H86Q118 60 167 72V95H0Z" fill="#548acf"/>
+          <path d="M47 44 67 22H86L105 43 90 38 94 46 78 35 71 42 70 35Z" fill="white"/>
+          <path d="M0 58 47 73 97 76 156 59V87H0Z" fill="#24548e"/>
+          <rect y="77" width="156" height="27" fill="url(#water)"/>
+          <path d="M13 85H47M25 92H51M95 84H136M101 91H118" stroke="#c2eaff" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+      </g>
+      <g class="start" opacity="0" transform="translate(0 87)">
+        <rect width="544" height="169" fill="#f8fafc"/>
+        <text x="141" y="44" style="font-size:20px;font-weight:600">Favorites</text>
+        <g transform="translate(173 86)">
+          <g fill="white" stroke="#dae2ed">
+            <rect x="-28" y="-28" width="56" height="56" rx="13"/>
+            <rect x="71" y="-28" width="56" height="56" rx="13"/>
+            <rect x="170" y="-28" width="56" height="56" rx="13"/>
+          </g>
+          <use href="#google" transform="scale(1.6)"/>
+          <use href="#github" transform="translate(99 0) scale(1.6)"/>
+          <use href="#wiki" transform="translate(198 0) scale(1.6)"/>
+          <g text-anchor="middle">
+            <text y="50">Google</text><text x="99" y="50">GitHub</text><text x="198" y="50">Wikipedia</text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <rect width="544" height="256" rx="16" fill="none" stroke="#24456a" stroke-opacity=".14"/>
+  </g>
+  <!-- Trackpad -->
+  <g transform="translate(617 51)">
+    <rect y="3" width="246" height="162" rx="16" fill="#a4b0bf" filter="url(#shadow)"/>
+    <rect width="246" height="162" rx="16" fill="url(#aluminum)" stroke="#b6c2d0"/>
+    <rect x="2" y="2" width="242" height="158" rx="14" fill="none" stroke="#fff"/>
+    <g transform="translate(123 81)" text-anchor="middle">
+      <g class="left">
+        <use href="#arrow" transform="translate(0 -35) rotate(180)"/>
+        <text class="caption" y="124">Swipe left</text>
+      </g>
+      <g class="up" opacity="0">
+        <use href="#arrow" transform="translate(-69 0) rotate(-90)"/>
+        <text class="caption" y="124">Swipe up</text>
+      </g>
+      <g class="down" opacity="0">
+        <use href="#arrow" transform="translate(-69 0) rotate(90)"/>
+        <text class="caption" y="124">Swipe down</text>
+      </g>
+      <g class="right" opacity="0">
+        <use href="#arrow" transform="translate(0 -35)"/>
+        <text class="caption" y="124">Swipe right</text>
+      </g>
+      <g class="move" transform="translate(42 26)"><use href="#touches"/></g>
+    </g>
+  </g>
+</svg>
