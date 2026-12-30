@@ -2,11 +2,11 @@
 
 **Two fingers for scrolling. Three for tabs. Four for desktops.**
 
-Switch tabs on your Mac the same way you switch desktops. Swipe three fingers **left** to move the content **left** (i.e. switch to the tab to the **right**) and vice versa. Once it’s muscle memory, you'll fly through tabs without moving the pointer.
+Switch tabs on your Mac the same way you switch desktops. Once it’s muscle memory, you’ll fly through tabs without moving the pointer.
 
 ![Safari with three tabs. Swipe left from GitHub to Wikipedia, up to open a fourth tab, down to close it and right to return to GitHub.](docs/assets/swipe.svg)
 
-Works in any app (that uses these shortcuts). All swipes are configurable. Swipes are ignored when the desktop has focus.
+Swipes trigger keyboard shortcuts and work across apps that support them. [All gestures are configurable.](docs/help.md#change-a-gesture)
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/assets/gestures-compact.svg">
@@ -15,26 +15,32 @@ Works in any app (that uses these shortcuts). All swipes are configurable. Swipe
 
 ## Install
 
-You’ll need an Apple silicon Mac, macOS 13 or later, and Apple Command Line Tools with Swift 6. Run `xcode-select --install` if needed.
+Requires an Apple silicon Mac running macOS Sonoma 14.5 or later and Apple’s Command Line Tools with Swift 6 or later.
 
-In **System Settings → Trackpad → More Gestures**, set full-screen app switching, Mission Control and App Exposé to four fingers. Stop any other threefinger service before installing.
+1. **Configure your trackpad**
 
-```sh
-cd ~/code # or your preferred repo folder
-git clone https://github.com/JelleWolbers/three-finger-tabs.git
-cd three-finger-tabs
-make install
-```
+   In **System Settings → Trackpad → More Gestures**, set full-screen app switching, Mission Control and App Exposé to **four fingers**.
 
-Allow **three-finger-tabs** in **System Settings → Privacy & Security → Accessibility** (or **Device Control and Data Access**). Three Finger Tabs starts at login.
+2. **Install Three Finger Tabs**
 
-Run `make status` to check the installation. If you see `active, scroll filter on`, the utility is running and filtering out accidental scrolling during three-finger swipes. Otherwise, see [Troubleshooting](docs/help.md#troubleshooting).
+   Run the following in Terminal.
 
-**VS Code** — To open a new file with a swipe up, bind ⌘T to **File: New Untitled Text File** in Keyboard Shortcuts. This replaces **Go to Symbol in Workspace**. The other three swipes work by default.
+   ```sh
+   git clone https://github.com/JelleWolbers/three-finger-tabs.git
+   cd three-finger-tabs
+   make install
+   ```
 
-**Privacy** — The utility uses Accessibility to filter stray scrolling and send shortcuts. It runs locally without recording keystrokes or making network requests.
+3. **Grant Accessibility access**
 
-## Optional Commands
+   Allow **three-finger-tabs** in **System Settings → Privacy & Security → Accessibility** (or **Device Control and Data Access**). Three Finger Tabs uses Accessibility to send shortcuts and prevent accidental scrolling. It runs locally without recording keystrokes or making network requests.
+
+Three Finger Tabs starts automatically at login.
+
+> [!TIP]
+> **VS Code** — Bind ⌘T to **File: New Untitled Text File** in Keyboard Shortcuts to open a new file with a swipe up. This overrides the default ⌘T shortcut for **Go to Symbol in Workspace**.
+
+## Commands
 
 Run these from the folder you cloned.
 
@@ -42,7 +48,7 @@ Run these from the folder you cloned.
 | --- | --- |
 | `make status` | Check the version and whether the utility is running. |
 | `make restart` | Apply changes to `~/.config/three-finger-tabs-config.json`. |
-| `make update` | Install the version in this folder. |
+| `make update` | Install the version in this folder. macOS may ask you to grant Accessibility access again. |
 | `make rollback` | Restore the previous installation. |
 | `make uninstall` | Remove the utility and keep your settings. |
 

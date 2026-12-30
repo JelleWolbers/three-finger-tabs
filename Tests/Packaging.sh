@@ -168,6 +168,13 @@ done
 touch "$mock/wait"
 manage update
 grep -q 'waiting for Accessibility' "$stage/output"
+grep -Fq 'click − to remove' "$stage/output"
+grep -Fxq "$bin" "$stage/output"
+grep -Fq 'make status' "$stage/output"
+# Repeating the update while permission is pending should still explain the fix.
+manage update
+grep -Fq 'Already up to date' "$stage/output"
+grep -Fxq "$bin" "$stage/output"
 reject status
 cmp "$bin" .build/three-finger-tabs
 cmp "$base/.previous/three-finger-tabs" "$stage/old"

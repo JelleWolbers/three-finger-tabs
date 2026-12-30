@@ -4,6 +4,12 @@ All notable changes to Three Finger Tabs are recorded here using [Keep a Changel
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-30
+
+### Changed
+
+- When Accessibility access is missing, `make update` now shows how to remove and re-add the executable in System Settings.
+
 ## [0.4.1] - 2026-12-30
 
 ### Fixed

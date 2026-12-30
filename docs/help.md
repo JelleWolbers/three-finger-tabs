@@ -28,12 +28,15 @@ Use `make rollback` to restore the previous installation. A rollback to a build 
 
 ## Troubleshooting
 
+**Missing Command Line Tools** — Run `xcode-select --install` in Terminal. Once installation finishes, retry the setup commands.
+
+**Conflicting service** — Stop any other `threefinger` service and disable its login item before installing.
+
 **Swiping down sends ⌘W by default.** Some apps close the whole window, especially on the last tab. Try it on a spare tab first.
 
-For other problems, start with `make status`.
+For other problems, start with `make status`. If you see `active, scroll filter on`, the utility is running and filtering out accidental scrolling during three-finger swipes.
 
 - **Waiting for Accessibility** — Add the installed executable in Privacy & Security. Press ⌘⇧G in the file picker and paste `~/Library/Application Support/ThreeFingerTabs/three-finger-tabs`.
-- **Conflicting service** — Stop the other gesture utility and disable its login item before trying again.
 - **No trackpad detected** — Check the connection and Input Monitoring. Run `make restart` after connecting a new trackpad.
 - **Active, but the wrong action happens** — Try the keyboard shortcut directly in the same app. Shortcuts vary by app and keyboard layout.
 

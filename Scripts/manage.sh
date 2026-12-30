@@ -71,6 +71,15 @@ read_status() {
         *) return 1 ;;
     esac
 }
+show_update_permissions() {
+    echo "$record"
+    echo "Open System Settings → Privacy & Security → Accessibility (or Device Control and Data Access)."
+    echo "1. If $exe is listed, select it and click − to remove it."
+    echo "2. Click +, press ⇧⌘G, and paste the following path."
+    echo "$base/$exe"
+    echo "3. Press Return, click Open, and enable $exe."
+    echo "4. Run make status to check for 'active, scroll filter on'."
+}
 wait_ready() {
     local attempt
     for attempt in {1..48}; do
@@ -78,7 +87,11 @@ wait_ready() {
             echo "$record"
             return 0
         elif [[ $? == 2 ]]; then
-            echo "$record. Approve $base/$exe in System Settings, then run make status."
+            if [[ "$mode" == update ]]; then
+                show_update_permissions
+            else
+                echo "$record. Approve $base/$exe in System Settings, then run make status."
+            fi
             return 0
         fi
         if regular "$base/status" && grep -q '^[0-9][0-9]* startup failed' "$base/status"; then break; fi
@@ -289,6 +302,9 @@ done
 cp -p "$agent" "$work/current/agent.plist"
 if diff -qr "$candidate" "$work/current" >/dev/null; then
     echo "Already up to date. Service left untouched."
+    if [[ "$mode" == update ]] && ! read_status; then
+        [[ "$record" == *" waiting for Accessibility" ]] && show_update_permissions
+    fi
     exit 0
 elif [[ $? != 1 ]]; then
     fail "Could not compare versions."
