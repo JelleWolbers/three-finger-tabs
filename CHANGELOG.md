@@ -4,14 +4,26 @@ All notable changes to Three Finger Tabs are recorded here using [Keep a Changel
 
 ## [Unreleased]
 
-### Changed
-
-- Settings now live in `~/.config/three-finger-tabs-config.json`. Install and update copy the old `~/.config/threefinger.json` only if the new file is missing. Older builds still use the original file after rollback.
-- Building from source now requires a Swift 6 compiler. Existing JSON files, swipe directions and timing thresholds are unchanged.
+## [0.4.1] - 2026-12-30
 
 ### Fixed
 
 - Ignore all four swipes when the desktop has focus so swiping up no longer opens the Fonts panel.
+
+## [0.4.0] - 2026-12-29
+
+### Changed
+
+- Settings now live in `~/.config/three-finger-tabs-config.json`. Install and update copy the previous configuration file only if the new file is missing. Older builds still use the original file after rollback.
+
+## [0.3.1] - 2026-12-29
+
+### Changed
+
+- Building from source now requires a Swift 6 compiler. Existing JSON files, swipe directions and timing thresholds are unchanged.
+
+### Fixed
+
 - Release the previous trackpad list when reconnecting after wake. Clear pending gestures before stopping devices and ignore late frames from devices that are no longer registered.
 
 ## [0.3.0] - 2026-12-29
@@ -44,7 +56,7 @@ All notable changes to Three Finger Tabs are recorded here using [Keep a Changel
 
 ### Changed
 
-- Fresh installations use natural horizontal navigation. Swipe left for the tab on the right. Existing `~/.config/threefinger.json` files keep their mappings.
+- Fresh installations use natural horizontal navigation. Swipe left for the tab on the right. Existing installations keep their swipe mappings.
 - Rename the executable from `threefinger-local` to `three-finger-tabs` and the login agent from `local.threefinger` to `local.three-finger-tabs`. The installer supports fresh installations only.
 - **Configuration compatibility** — Invalid entries now fail the entire configuration. Remove unknown fields, duplicate gestures and empty action lists. Set the threshold strictly between 0 and 1.
 - Use independent fork versions. The earlier local prototype identified itself as `1.2.0+scroll.1` after [upstream v1.2.0](https://github.com/firedev/threefinger/tree/v1.2.0).

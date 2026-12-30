@@ -6,7 +6,7 @@ Switch tabs on your Mac the same way you switch desktops. Swipe three fingers **
 
 ![Safari with three tabs. Swipe left from GitHub to Wikipedia, up to open a fourth tab, down to close it and right to return to GitHub.](docs/assets/swipe.svg)
 
-Works in any app that uses these shortcuts. All swipes are configurable. Swipes are ignored when the desktop has focus and still work in Finder windows.
+Works in any app (that uses these shortcuts). All swipes are configurable. Swipes are ignored when the desktop has focus.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/assets/gestures-compact.svg">
@@ -26,7 +26,11 @@ cd three-finger-tabs
 make install
 ```
 
-Allow **three-finger-tabs** in **System Settings → Privacy & Security → Accessibility** (or **Device Control and Data Access**). Run `make status` and look for `active, scroll filter on`. Three Finger Tabs starts at login.
+Allow **three-finger-tabs** in **System Settings → Privacy & Security → Accessibility** (or **Device Control and Data Access**). Three Finger Tabs starts at login.
+
+Run `make status` to check the installation. If you see `active, scroll filter on`, the utility is running and filtering out accidental scrolling during three-finger swipes. Otherwise, see [Troubleshooting](docs/help.md#troubleshooting).
+
+**VS Code** — To open a new file with a swipe up, bind ⌘T to **File: New Untitled Text File** in Keyboard Shortcuts. This replaces **Go to Symbol in Workspace**. The other three swipes work by default.
 
 **Privacy** — The utility uses Accessibility to filter stray scrolling and send shortcuts. It runs locally without recording keystrokes or making network requests.
 

@@ -16,9 +16,9 @@
 ## Documentation and versions
 
 - Update the README for changes to setup, configuration or behavior. Preserve copyright, licensing and third-party notices in source and installed copies.
-- Use [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Add user-visible changes under `Unreleased` in `CHANGELOG.md`. Group them under Added, Changed, Deprecated, Removed, Fixed or Security. Omit empty categories. Write for users, without copying commit messages.
+- Use [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Record user-visible changes in `CHANGELOG.md`. Reserve `Unreleased` for changes without an assigned version. Group them under Added, Changed, Deprecated, Removed, Fixed or Security. Omit empty categories. Write for users, without copying commit messages.
 - Bump `VERSION` once per cohesive batch of user-facing changes. Use a patch bump for fixes and a minor bump for new functionality or breaking changes during 0.x. Document incompatibilities. Documentation-only and test-only changes need no bump.
-- When finalizing a version, move the relevant entries to a dated `## [X.Y.Z] - YYYY-MM-DD` section, newest first. Retain `Unreleased` at the top. Verify that `--version` matches `VERSION`. Keep upstream versions separate.
+- In the same commit that bumps `VERSION`, add or move the relevant entries to a dated `## [X.Y.Z] - YYYY-MM-DD` section, newest first. Retain `Unreleased` at the top. Before committing, verify that the newest dated heading and `--version` both match `VERSION`. Keep upstream versions separate.
 
 ## Git
 
