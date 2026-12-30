@@ -40,9 +40,9 @@ Three Finger Tabs starts automatically at login.
 > [!TIP]
 > **VS Code** — Bind ⌘T to **File: New Untitled Text File** in Keyboard Shortcuts to open a new file with a swipe up. This overrides the default ⌘T shortcut for **Go to Symbol in Workspace**.
 
-## Commands
+## Optional Commands
 
-Run these from the folder you cloned.
+Run these as needed from the folder you cloned.
 
 | Command | What it does |
 | --- | --- |
