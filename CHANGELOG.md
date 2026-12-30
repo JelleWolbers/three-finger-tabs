@@ -4,6 +4,12 @@ All notable changes to Three Finger Tabs are recorded here using [Keep a Changel
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-30
+
+First stable release of Three Finger Tabs for Apple silicon Macs. Swipe with three fingers to switch, open, and close tabs in apps that support the configured shortcuts.
+
+Gesture behavior and configuration are unchanged from 0.4.2. Existing settings carry over automatically.
+
 ## [0.4.2] - 2026-12-30
 
 ### Changed
