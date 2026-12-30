@@ -6,7 +6,7 @@ Switch tabs on your Mac the same way you switch desktops. Swipe three fingers **
 
 ![Safari with three tabs. Swipe left from GitHub to Wikipedia, up to open a fourth tab, down to close it and right to return to GitHub.](docs/assets/swipe.svg)
 
-Works in any app that uses these shortcuts. All swipes are configurable.
+Works in any app that uses these shortcuts. All swipes are configurable. Swipes are ignored when the desktop has focus and still work in Finder windows.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/assets/gestures-compact.svg">

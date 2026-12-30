@@ -86,7 +86,7 @@ if !axTrusted {
 }
 
 func fire(_ gesture: Direction) {
-    guard let sequence = actions[gesture] else { return }
+    guard let sequence = actions[gesture], !DesktopFocus.isActive() else { return }
     let source = CGEventSource(stateID: .hidSystemState)
     for shortcut in sequence {
         for down in [true, false] {

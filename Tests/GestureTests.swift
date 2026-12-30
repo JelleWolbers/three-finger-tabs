@@ -13,6 +13,14 @@
         func block(_ t: Double, began: Bool = false, momentum: Momentum = .none) -> Bool {
             g.suppress(continuous: true, began: began, momentum: momentum, at: t)
         }
+        let finder = "com.apple.finder"
+        check(DesktopFocus.matches(bundleID: finder) { "AXScrollArea" })
+        check(DesktopFocus.matches(bundleID: finder) { nil })
+        check(!DesktopFocus.matches(bundleID: finder) { "AXWindow" })
+        enum LookupFailure: Error { case timeout }
+        check(!DesktopFocus.matches(bundleID: finder) { throw LookupFailure.timeout })
+        check(!DesktopFocus.matches(bundleID: "com.microsoft.VSCode") { fatalError() })
+
         let swipes: [(Float, Float, Direction)] = [
             (-1, 0, .left), (1, 0, .right), (0, 1, .up), (0, -1, .down),
         ]

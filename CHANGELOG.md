@@ -11,6 +11,7 @@ All notable changes to Three Finger Tabs are recorded here using [Keep a Changel
 
 ### Fixed
 
+- Ignore all four swipes when the desktop has focus so swiping up no longer opens the Fonts panel.
 - Release the previous trackpad list when reconnecting after wake. Clear pending gestures before stopping devices and ignore late frames from devices that are no longer registered.
 
 ## [0.3.0] - 2026-12-29

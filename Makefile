@@ -16,7 +16,7 @@ $(BUILD)/Version.swift: VERSION | $(BUILD)
 $(BIN): $(SOURCES) Sources/Bridge.h Sources/mt.h $(BUILD)/Version.swift
 	$(SWIFTC) -O -import-objc-header Sources/Bridge.h $(SOURCES) $(BUILD)/Version.swift -o $@
 
-$(BUILD)/tests: Sources/Gesture.swift Sources/GestureRouter.swift Sources/DeviceSession.swift \
+$(BUILD)/tests: Sources/DesktopFocus.swift Sources/Gesture.swift Sources/GestureRouter.swift Sources/DeviceSession.swift \
                 Tests/GestureTests.swift Tests/DeviceTests.swift | $(BUILD)
 	$(SWIFTC) $^ -o $@
 
